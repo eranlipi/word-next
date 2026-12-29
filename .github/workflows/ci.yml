@@ -6,6 +6,12 @@ permissions: { contents: read }
 
 jobs:
   package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { template: starter, tests: english }
+          - { template: services, tests: services }
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
@@ -21,17 +27,17 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: Create and build an English site from the npm packages
-        run: bash scripts/test-package.sh "$RUNNER_TEMP/packages"
+        run: TEMPLATE=${{ matrix.template }} bash scripts/test-package.sh "$RUNNER_TEMP/packages"
       - name: Set it up and test it in the browser
         run: |
           npm ci
           npx playwright install --with-deps chromium
-          (cd "$RUNNER_TEMP/packages/my-site" && npm run setup && (npm start &))
+          (cd "$RUNNER_TEMP/packages/my-site" && npm run setup && if [ ${{ matrix.template }} != starter ]; then npm run seed; fi && (npm start &))
           npx --yes wait-on -t 60000 http://localhost:3000
-          npx playwright test english
+          npx playwright test ${{ matrix.tests }}
       - uses: actions/upload-artifact@v4
         if: failure()
-        with: { name: english-results, path: test-results, if-no-files-found: ignore }
+        with: { name: ${{ matrix.tests }}-results, path: test-results, if-no-files-found: ignore }
 
   test:
     runs-on: ubuntu-latest

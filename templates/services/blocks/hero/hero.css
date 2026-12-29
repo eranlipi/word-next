@@ -1,0 +1,13 @@
+.hero { background: var(--color-primary); color: var(--color-on-primary); padding-block: clamp(2.5rem, 1.5rem + 4vw, 5rem); }
+.hero .wrap { display: grid; gap: 2.5rem; align-items: end; }
+.hero-copy { container-type: inline-size; min-width: 0; }
+.hero h1 { max-width: 14ch; margin-bottom: .22em; }
+.hero-text { max-width: 34rem; font-size: 1.25rem; margin-bottom: 2.25rem; }
+.hero-call p { margin: 0 0 .5rem; font-weight: 600; }
+.hero-call .call + p { margin: .7rem 0 0; font-weight: 400; }
+.call { display: inline-block; padding: 0 .3em .1em; background: var(--accent); color: var(--on-accent); border-radius: var(--radius); font-family: var(--font-display); font-weight: 700; /* As large as the number's length allows, on any screen. */ font-size: min(11rem, calc(100cqi / (var(--digits, 12) * .37 + .6))); line-height: 1; letter-spacing: .01em; text-decoration: none; white-space: nowrap; }
+.hero .hero-button { font-size: 2.2rem; padding: .3em .7em .24em; }
+.hero-link { display: inline-block; margin-top: 1.5rem; padding-block: .4rem; color: inherit; font-weight: 600; }
+.hero img { width: 100%; max-height: 560px; object-fit: cover; border-radius: var(--radius); }
+.hero :focus-visible { outline-color: currentColor; }
+@media (min-width: 900px) { .hero .wrap[data-image] { grid-template-columns: 1.7fr 1fr; } }

@@ -41,6 +41,8 @@ npm run seed      # optional: sample pages to replace
 npm run dev
 ```
 
+`create-word-next` also offers designs to start from. The first is `services`, for a local service business: see [templates](templates/README.md).
+
 Open http://localhost:3000/admin and create the first user.
 
 ## Build with Claude Code

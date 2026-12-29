@@ -1,0 +1,6 @@
+.areas { display: grid; gap: 1rem 4rem; }
+.areas h2 { margin: 0; }
+.areas ul { list-style: none; margin: 0 0 1.25rem; padding: 0; columns: 2 11rem; column-gap: 2rem; font-size: 1.25rem; }
+.areas li { padding-block: .3rem; break-inside: avoid; }
+.areas p { margin: 0; color: var(--color-muted); }
+@media (min-width: 900px) { .areas { grid-template-columns: 1fr 1.6fr; } }

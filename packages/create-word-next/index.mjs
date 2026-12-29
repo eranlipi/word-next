@@ -5,27 +5,40 @@ import path from 'node:path'
 import readline from 'node:readline/promises'
 import { fileURLToPath } from 'node:url'
 
-const template = path.join(path.dirname(fileURLToPath(import.meta.url)), 'template')
+const here = path.dirname(fileURLToPath(import.meta.url))
+const template = path.join(here, 'template')
+const designs = path.join(here, 'templates')
+const templates = [
+  { name: 'starter', description: 'A plain start, to design from scratch' },
+  ...(fs.existsSync(designs) ? fs.readdirSync(designs).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(fs.readFileSync(path.join(designs, f), 'utf8'))) : []),
+]
 const args = process.argv.slice(2)
 const run = (cmd, list, cwd, stdio = 'inherit') => spawnSync(cmd, list, { cwd, stdio, shell: process.platform === 'win32' }).status === 0
 
 async function main() {
-  if (args.includes('--help') || args.includes('-h')) return console.log('npm create word-next@latest <folder>\n\n  --lang en|he     Language of the site and its admin (default: en)\n  --skip-install   Create the files without installing packages')
-  const at = args.findIndex((a) => a === '--lang' || a.startsWith('--lang='))
-  const [flag] = at < 0 ? [] : args.splice(at, args[at] === '--lang' ? 2 : 1).slice(-1)
-  let lang = flag?.replace('--lang=', '')
+  if (args.includes('--help') || args.includes('-h')) return console.log('npm create word-next@latest <folder>\n\n  --lang en|he     Language of the site and its admin (default: en)\n  --template NAME  The design to start from (default: starter)\n  --skip-install   Create the files without installing packages\n\nTemplates:\n' + templates.map((t) => `  ${t.name.padEnd(10)} ${t.description}`).join('\n'))
+  // Takes "--name value" or "--name=value" out of the arguments.
+  const option = (flag) => {
+    const at = args.findIndex((a) => a === flag || a.startsWith(`${flag}=`))
+    return at < 0 ? undefined : args.splice(at, args[at] === flag ? 2 : 1).at(-1).replace(`${flag}=`, '')
+  }
+  let lang = option('--lang')
+  let design = option('--template')
   const unknown = args.find((a) => a.startsWith('-') && a !== '--skip-install')
   if (unknown) throw new Error(`Unknown option ${unknown}. Try --help.`)
 
   let target = args.find((a) => !a.startsWith('-'))
-  if (process.stdin.isTTY && (!target || !lang)) {
+  if (process.stdin.isTTY && (!target || !lang || !design)) {
     const ask = readline.createInterface({ input: process.stdin, output: process.stdout })
     target ??= (await ask.question('Folder name (my-site): ')).trim() || 'my-site'
     lang ??= (await ask.question('Site language, en or he (en): ')).trim().toLowerCase() || 'en'
+    design ??= (await ask.question(`Template: ${templates.map((t) => t.name).join(', ')} (starter): `)).trim().toLowerCase() || 'starter'
     ask.close()
   }
   lang ??= 'en'
   if (!['en', 'he'].includes(lang)) throw new Error(`"${lang}" is not available. Choose en or he.`)
+  design ??= 'starter'
+  if (!templates.some((t) => t.name === design)) throw new Error(`There is no template "${design}". Choose ${templates.map((t) => t.name).join(' or ')}.`)
   if (!target) throw new Error('Give a folder name: npm create word-next@latest my-site')
 
   const dir = path.resolve(target)
@@ -34,6 +47,7 @@ async function main() {
   if (fs.existsSync(dir) && fs.readdirSync(dir).some((f) => f !== '.git')) throw new Error(`${dir} is not empty. Choose a new folder.`)
 
   fs.cpSync(template, dir, { recursive: true })
+  if (design !== 'starter') fs.cpSync(path.join(designs, design), dir, { recursive: true })
   fs.renameSync(path.join(dir, '_gitignore'), path.join(dir, '.gitignore'))
   const pkgFile = path.join(dir, 'package.json')
   fs.writeFileSync(pkgFile, JSON.stringify({ ...JSON.parse(fs.readFileSync(pkgFile, 'utf8')), name, version: '0.1.0' }, null, 2) + '\n')
@@ -48,7 +62,7 @@ async function main() {
   if (!skip && !run('npm', ['install'], dir)) throw new Error(`The files are ready in ${dir}, but installing failed. Run "npm install" there.`)
   if (!fs.existsSync(path.join(dir, '.git'))) run('git', ['init', '-q'], dir, 'ignore')
 
-  console.log(`\nNext:\n\n  cd ${path.relative(process.cwd(), dir) || '.'}\n${skip ? '  npm install\n' : ''}  npm run setup     settings, database and tables (needs Docker, or DATABASE_URL in .env)\n  npm run dev       then open http://localhost:3000/admin\n`)
+  console.log(`\nNext:\n\n  cd ${path.relative(process.cwd(), dir) || '.'}\n${skip ? '  npm install\n' : ''}  npm run setup     settings, database and tables (needs Docker, or DATABASE_URL in .env)\n  npm run seed      sample pages to replace\n  npm run dev       then open http://localhost:3000/admin\n`)
 }
 
 main().catch((err) => {

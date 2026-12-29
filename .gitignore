@@ -10,3 +10,4 @@ next-env.d.ts
 /playwright-report
 .DS_Store
 packages/create-word-next/template
+packages/create-word-next/templates

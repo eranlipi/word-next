@@ -7,7 +7,7 @@ mkdir -p "$work/packs"
 cd "$root"
 npm pack -w @word-next/core -w create-word-next --pack-destination "$work/packs" >/dev/null
 cd "$work"
-npm exec --yes --package="$(ls "$work"/packs/create-word-next-*.tgz)" -- create-word-next my-site --lang "${SITE_LANG:-en}" --skip-install
+npm exec --yes --package="$(ls "$work"/packs/create-word-next-*.tgz)" -- create-word-next my-site --lang "${SITE_LANG:-en}" --template "${TEMPLATE:-starter}" --skip-install
 cd my-site
 npm pkg set "dependencies.@word-next/core=file:$(ls "$work"/packs/word-next-core-*.tgz)"
 npm install --no-audit --no-fund

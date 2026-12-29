@@ -1,0 +1,30 @@
+
+/* The services template. Lettering like a work van's, and one strong panel at the top; everything after it stays quiet. */
+:root { --font-display: 'Karantina', var(--font-base); --accent: #ffc629; --on-accent: #10231f; --rule: 2px solid var(--color-text); }
+h1, h2 { font-family: var(--font-display); font-weight: 700; line-height: .95; letter-spacing: .005em; }
+h1 { font-size: clamp(3.5rem, 2.2rem + 6.4vw, 7.25rem); }
+h2 { font-size: clamp(2.75rem, 2.1rem + 2.8vw, 4.25rem); margin-bottom: .45em; }
+.prose h2 { font-size: 2.4rem; }
+.site-header { border-bottom: 0; }
+.brand { font-family: var(--font-display); font-weight: 700; font-size: 2rem; line-height: 1; }
+.head-end { display: flex; align-items: center; gap: 1.75rem; }
+.call-small { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; background: var(--accent); color: var(--on-accent); border-radius: var(--radius); font-weight: 700; text-decoration: none; white-space: nowrap; }
+.call-small:hover, .call:hover, .call-bar:hover { background: color-mix(in srgb, var(--accent) 86%, #fff); }
+.call-bar { display: none; }
+.site-footer { padding-block: 3.5rem; }
+/* Questions and the form keep the same two columns as the areas: heading at the start, content beside it. */
+@media (min-width: 900px) {
+  .faq, #contact { width: min(100% - 2.5rem, var(--width)); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); column-gap: 4rem; align-content: start; }
+  .faq > h2, #contact > h2, #contact > .lead { grid-column: 1; }
+  .faq > h2 { grid-row: 1 / span 40; }
+  .faq > details { grid-column: 2; }
+  .faq > details:first-of-type { border-top: var(--rule); }
+  #contact > .contact-form, #contact > [role='status'] { grid-column: 2; grid-row: 1 / span 3; }
+}
+@media (max-width: 760px) {
+  .call-small { display: none; }
+  .head-end { gap: 0; }
+  .call-bar { position: fixed; z-index: 25; inset-inline: 0; bottom: 0; display: flex; align-items: center; justify-content: center; gap: .6rem; min-height: 60px; padding-bottom: env(safe-area-inset-bottom); background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: 1.15rem; text-decoration: none; }
+  body:has(.call-bar) .site-footer { padding-bottom: 7rem; }
+  body:has(.call-bar) .whatsapp { bottom: 80px; }
+}
