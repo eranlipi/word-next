@@ -18,7 +18,7 @@ export function runtimePackages(modules) {
 }
 
 // The server's first file. The content is copied once, and never over a site that already has a database.
-const START = `import fs from 'node:fs'
+export const START = `import fs from 'node:fs'
 import path from 'node:path'
 
 const here = import.meta.dirname
@@ -35,7 +35,11 @@ if (/^file:/i.test(url) && fs.existsSync(initial)) {
     console.log('The first content is in place.')
   }
 }
-await import('./server.js')
+// Some hosts load this file with require(), which refuses a top-level await.
+import('./server.js').catch((error) => {
+  console.error(error)
+  process.exit(1)
+})
 `
 
 /** wn server <folder> [--with-content] */
