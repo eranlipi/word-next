@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { checkTemplate } from '../core/cli/template.mjs'
+import { readTemplate } from '../core/cli/template-rules.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const root = path.resolve(here, '../..')
@@ -32,6 +32,7 @@ edit('package.json', (s) => {
   const pkg = JSON.parse(s)
   delete pkg.workspaces
   delete pkg.license
+  pkg.scripts.check = 'wn check'
   delete pkg.scripts.test
   delete pkg.scripts['test:e2e']
   delete pkg.devDependencies['@playwright/test']
@@ -59,7 +60,8 @@ console.log(`Template ready: ${files.length + 1} files, @word-next/core ^${versi
 const designs = path.join(here, 'templates')
 fs.rmSync(designs, { recursive: true, force: true })
 for (const { name } of fs.readdirSync(path.join(root, 'templates'), { withFileTypes: true }).filter((e) => e.isDirectory())) {
-  if (!checkTemplate(path.join(root, 'templates', name))) throw new Error(`templates/${name} is not valid`)
+  const { problems } = readTemplate(path.join(root, 'templates', name))
+  if (problems.length) throw new Error(`templates/${name}:\n${problems.join('\n')}`)
   fs.cpSync(path.join(root, 'templates', name), path.join(designs, name), { recursive: true })
 }
 // The creation tool runs before the core is installed, so it carries the two files it needs.
