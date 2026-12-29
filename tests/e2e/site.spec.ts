@@ -31,8 +31,13 @@ test('the first visitor to /admin creates the manager', async () => {
   await page.locator('input[name="password"]').fill(ADMIN.password)
   await page.locator('input[name="confirm-password"]').fill(ADMIN.password)
   await page.locator('input[name="name"]').fill('ערן')
-  await page.locator('button[type="submit"]').click()
-  await expect(page.getByRole('heading', { name: 'לוח בקרה' })).toBeVisible()
+  // Payload's form refuses a click in the first moments after it appears ("fix invalid fields") and accepts the next one.
+  // No person is that fast, so the test clicks again instead of failing.
+  const dashboard = page.getByRole('heading', { name: 'לוח בקרה' })
+  await expect(async () => {
+    if (!(await dashboard.isVisible())) await page.locator('button[type="submit"]').click({ timeout: 1000 })
+    await expect(dashboard).toBeVisible({ timeout: 4000 })
+  }).toPass({ timeout: 30_000 })
   await expect(page.locator('html')).toHaveAttribute('dir', /rtl/i)
   await expect(page.getByRole('navigation', { name: 'ניהול האתר' }).getByRole('link', { name: 'משתמשים' })).toBeVisible()
   await shot(page, '01-dashboard')
