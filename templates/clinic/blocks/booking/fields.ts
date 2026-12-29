@@ -1,7 +1,7 @@
 import { defineBlock } from '@word-next/core'
 
 export default defineBlock({
-  slug: 'booking', label: { en: 'Ask for an appointment', he: 'בקשת תור' }, icon: '✎', category: { en: 'Content', he: 'תוכן' }, module: 'forms',
+  slug: 'booking', label: { en: 'Ask for an appointment', he: 'בקשת תור' }, icon: '✎', category: { en: 'Content', he: 'תוכן' }, plugin: 'forms',
   fields: [
     {
       name: 'sentence', label: { en: 'The sentence', he: 'המשפט' }, type: 'textarea', required: true,

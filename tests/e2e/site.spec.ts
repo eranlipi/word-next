@@ -205,7 +205,7 @@ test('menus lead to pages by their current address', async ({ request }) => {
   await shot(page, '08-menu')
 })
 
-test('modules: the contact form collects messages, and disappears when switched off', async ({ browser, request }) => {
+test('plugins: the contact form collects messages, and disappears when switched off', async ({ browser, request }) => {
   await page.request.post('/api/pages', { headers, data: { title: 'צור קשר', slug: 'contact', _status: 'published', layout: [{ blockType: 'contact-form', title: 'כתבו לנו', consent: 'קראתי ואישרתי' }] } })
   const visitor = await browser.newPage()
   await visitor.goto('/contact')
@@ -221,8 +221,8 @@ test('modules: the contact form collects messages, and disappears when switched 
 
   await page.goto('/admin/collections/form-submissions')
   await expect(page.getByRole('row', { name: /נועה/ })).toContainText('noa@example.com')
-  await page.goto('/admin/modules')
-  await shot(page, '09-modules')
+  await page.goto('/admin/plugins')
+  await shot(page, '09-plugins')
   await page.getByRole('row', { name: /טפסים/ }).getByRole('button', { name: 'כיבוי' }).click()
   await saved('כבוי')
   await expect.poll(has(request, '/contact', 'כתבו לנו')).toBe(false)

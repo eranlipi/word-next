@@ -6,6 +6,9 @@ import { api } from './api'
 import { MediaGrid, type MediaItem } from './MediaLibrary'
 import { useWords } from './useWords'
 
+/** The time as the person editing sees it on their own clock. */
+const localTime = (iso: string) => { const d = new Date(iso); return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16) }
+
 type Change = (path: string, value: unknown) => void
 
 /** The side panel's form, built from a block's fields. */
@@ -29,6 +32,7 @@ function FieldInput({ field: f, value, onChange }: { field: FieldSchema; value: 
     case 'number':
       return wrap(<input {...common} type="number" min={f.min} max={f.max} value={value == null ? '' : Number(value)} onChange={(e) => onChange(e.target.value === '' ? null : Number(e.target.value))} />)
     case 'date':
+      if (f.withTime) return wrap(<input {...common} type="datetime-local" value={value ? localTime(String(value)) : ''} onChange={(e) => onChange(e.target.value ? new Date(e.target.value).toISOString() : null)} />)
       return wrap(<input {...common} type="date" value={value ? String(value).slice(0, 10) : ''} onChange={(e) => onChange(e.target.value ? new Date(`${e.target.value}T09:00:00Z`).toISOString() : null)} />)
     case 'checkbox':
       return <div className="wn-field wn-field--check"><input {...common} required={false} type="checkbox" checked={Boolean(value)} onChange={(e) => onChange(e.target.checked)} /><label htmlFor={id}>{f.label}</label>{hint}</div>

@@ -364,7 +364,7 @@ export interface User {
   id: number;
   name: string;
   /**
-   * Authors save drafts. Editors publish. Managers also handle users, modules and settings.
+   * Authors save drafts. Editors publish. Managers also handle users, plugins and settings.
    */
   role: 'admin' | 'editor' | 'author';
   updatedAt: string;

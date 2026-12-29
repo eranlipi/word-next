@@ -10,7 +10,8 @@ import { customCollection, pagesCollection, postsCollection } from './collection
 import { categories, media, menus, users } from './collections/system'
 import type { SiteDefinition } from './define'
 import { registerHandlers } from './events'
-import { appearance, moduleSettings, moduleState, settings } from './globals'
+import { appearance, pluginSettings, pluginState, settings } from './globals'
+import { closedWhenOff, pluginEndpoints } from './lib/plugins'
 import { setSite } from './lib/registry'
 import { isRTL, pickDefaults, LANGUAGES } from './lib/words'
 
@@ -24,22 +25,23 @@ const need = (name: string): string => {
 /** Builds the Payload config for one site. */
 export function createConfig(definition: SiteDefinition, root: string) {
   const { lang } = definition
+  const plugins = definition.plugins ?? []
   const site: SiteDefinition = {
     ...definition,
     dir: definition.dir ?? (isRTL(lang) ? 'rtl' : 'ltr'),
+    content: [...(definition.content ?? []), ...plugins.flatMap((p) => (p.content ?? []).map((c) => ({ ...c, plugin: p.slug })))],
     blocks: definition.blocks.map((b) => ({ ...b, fields: pickDefaults(b.fields, lang) })),
   }
   setSite(site)
-  const modules = site.modules ?? []
-  registerHandlers(modules.filter((m) => m.on).map((m) => ({ module: m.slug, handlers: m.on! })))
+  registerHandlers(plugins.filter((m) => m.on).map((m) => ({ plugin: m.slug, handlers: m.on! })))
   const siteURL = process.env.SITE_URL || ''
   const smtp = process.env.SMTP_HOST
 
   const collections = [
-    pagesCollection(site), postsCollection(site), ...(site.content ?? []).map((c) => customCollection(c, site)),
-    categories, media, menus(site), users, ...modules.flatMap((m) => m.collections ?? []),
+    pagesCollection(site), postsCollection(site), ...(site.content ?? []).map((c) => (c.plugin ? closedWhenOff(customCollection(c, site), c.plugin) : customCollection(c, site))),
+    categories, media, menus(site), users, ...plugins.flatMap((p) => (p.collections ?? []).map((c) => closedWhenOff(c, p.slug))),
   ]
-  const globals = [settings, appearance, moduleState, ...modules.filter((m) => m.settings?.length).map(moduleSettings)]
+  const globals = [settings, appearance, pluginState, ...plugins.filter((m) => m.settings?.length).map(pluginSettings)]
 
   return buildConfig({
     secret: need('PAYLOAD_SECRET'),
@@ -47,6 +49,7 @@ export function createConfig(definition: SiteDefinition, root: string) {
     csrf: siteURL ? [siteURL] : [],
     telemetry: false,
     graphQL: { disable: true },
+    endpoints: pluginEndpoints(plugins),
     db: postgresAdapter({
       pool: { connectionString: need('DATABASE_URL') },
       migrationDir: path.resolve(root, 'migrations'),
@@ -72,7 +75,7 @@ export function createConfig(definition: SiteDefinition, root: string) {
         graphics: { Logo: '@word-next/core/admin/Logo#Logo', Icon: '@word-next/core/admin/Logo#Icon' },
         views: {
           dashboard: { Component: '@word-next/core/admin/Dashboard#Dashboard' },
-          modules: { Component: '@word-next/core/admin/ModulesView#ModulesView', path: '/modules', exact: true },
+          plugins: { Component: '@word-next/core/admin/PluginsView#PluginsView', path: '/plugins', exact: true },
         },
       },
     },

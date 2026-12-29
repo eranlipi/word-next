@@ -1,7 +1,7 @@
 import { defineSite } from '@word-next/core'
 import { blocks } from './blocks/registry.fields'
 import { content } from './content/registry'
-import { modules } from './modules/registry'
+import { plugins } from './plugins/registry'
 import { lang, timeZone } from './site.locale'
 
 export default defineSite({
@@ -11,5 +11,5 @@ export default defineSite({
   blogPath: 'blog',
   blocks,
   content,
-  modules,
+  plugins,
 })

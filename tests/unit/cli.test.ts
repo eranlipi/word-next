@@ -23,13 +23,13 @@ test('check leaves fields, class names, symbols and marked lines alone', () => {
 
 test('add creates files and refuses bad or taken names', async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'wn-'))
-  for (const d of ['blocks', 'content', 'modules']) fs.mkdirSync(path.join(root, d))
+  for (const d of ['blocks', 'content', 'plugins']) fs.mkdirSync(path.join(root, d))
   const log = console.log
   console.log = () => {}
   try {
     await add(['block', 'price-table'], root)
     await add(['content', 'projects'], root)
-    await add(['module', 'my-module'], root)
+    await add(['plugin', 'my-plugin'], root)
     assert.match(fs.readFileSync(path.join(root, 'blocks/registry.fields.ts'), 'utf8'), /import priceTable from '\.\/price-table\/fields'/)
     assert.match(fs.readFileSync(path.join(root, 'content/registry.ts'), 'utf8'), /\[projects\]/)
     assert.match(fs.readFileSync(path.join(root, 'blocks/price-table/fields.ts'), 'utf8'), /label: 'Title'/)

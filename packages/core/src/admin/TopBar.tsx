@@ -1,5 +1,6 @@
 import type { ServerProps } from 'payload'
 import React from 'react'
+import { getPluginState, liveContent } from '../lib/plugins'
 import { getSite } from '../lib/registry'
 import { say, words } from '../lib/words'
 import { LanguageLinks, LogoutLink } from './client'
@@ -14,7 +15,7 @@ export async function TopBar({ user, payload, i18n }: ServerProps) {
   const types = [
     { slug: 'posts', label: _('Post') },
     ...(u.role === 'author' ? [] : [{ slug: 'pages', label: _('Page') }]),
-    ...(site.content ?? []).map((c) => ({ slug: c.slug, label: say(c.singular, i18n.language) })),
+    ...liveContent(site, await getPluginState(payload)).map((c) => ({ slug: c.slug, label: say(c.singular, i18n.language) })),
     { slug: 'media', label: _('Media file') },
   ]
   return (

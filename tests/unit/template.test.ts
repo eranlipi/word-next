@@ -26,7 +26,7 @@ test('someone else\'s template works from a folder and from a file, and cannot c
   const dir = temp()
   write(path.join(dir, 'bakery'), good)
   assert.equal(spawnSync('tar', ['-czf', 'bakery.tgz', '-C', dir, 'bakery'], { cwd: dir }).status, 0)
-  for (const [name, from] of [['a', './bakery'], ['b', './bakery.tgz']]) {
+  for (const [name, from] of [['a', './bakery'], ['b', './bakery.tgz'], ['c', path.join(dir, 'bakery.tgz')]]) {
     const r = create(dir, name, '--template', from)
     assert.ok(r.ok, r.text)
     assert.match(r.text, /only if you trust its author/)
@@ -41,7 +41,7 @@ test('someone else\'s template works from a folder and from a file, and cannot c
 })
 
 test('files that are not part of a design are refused, and nothing is created', () => {
-  for (const bad of ['proxy.ts', 'app/api/x/route.ts', 'payload.config.ts', 'migrations/1.ts', 'modules/x/index.ts', 'theme/run.sh', 'public/x.html', 'public/x.svg']) {
+  for (const bad of ['proxy.ts', 'app/api/x/route.ts', 'payload.config.ts', 'migrations/1.ts', 'plugins/x/index.ts', 'theme/run.sh', 'public/x.html', 'public/x.svg']) {
     const dir = temp()
     write(path.join(dir, 't'), { ...good, [bad]: 'x' })
     const r = create(dir, 'site', '--template', './t')
@@ -59,7 +59,8 @@ test('a missing language, a missing template and an unsafe address are explained
   write(path.join(dir, 't'), good)
   assert.match(create(dir, 's', '--lang', 'he', '--template', './t').text, /no content in "he"/)
   assert.match(create(dir, 's', '--template', 'nope').text, /There is no template/)
-  assert.match(create(dir, 's', '--template', 'a/b;touch x').text, /not a template address/)
+  assert.match(create(dir, 's', '--template', './nope.tgz').text, /There is no file/)
+  assert.match(create(dir, 's', '--template', 'a/b;touch x').text, /not an address/)
 })
 
 test('a site can be exported to a template, without its registries and private files', () => {

@@ -1,7 +1,7 @@
 import '@/theme/theme.css'
-import { appearanceCSS, getContext } from '@word-next/core/site'
+import { appearanceCSS, getContext, PluginEnds } from '@word-next/core/site'
 import React from 'react'
-import { SiteEnds } from '@/modules/registry.site'
+import { SiteEnds } from '@/plugins/registry.site'
 import { Footer } from '@/theme/parts/Footer'
 import { Header } from '@/theme/parts/Header'
 import { PreviewBar } from '@/theme/parts/PreviewBar'
@@ -18,7 +18,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         <Header />
         <main id="content">{children}</main>
         <Footer />
-        {SiteEnds.map((End, i) => <End key={i} />)}
+        <PluginEnds ends={SiteEnds} />
       </body>
     </html>
   )

@@ -8,7 +8,7 @@ export const he = {
   'Menu': 'תפריט', 'Site management': 'ניהול האתר', 'Expand menu': 'פתיחת התפריט', 'Collapse menu': 'צמצום התפריט', 'Log out': 'יציאה',
   'Dashboard': 'לוח בקרה', 'Post': 'פוסט', 'Posts': 'פוסטים', 'Page': 'עמוד', 'Pages': 'עמודים', 'All {plural}': 'כל ה{plural}', 'New {singular}': '{singular} חדש',
   'Categories': 'קטגוריות', 'Category': 'קטגוריה', 'Media': 'מדיה', 'Media file': 'קובץ מדיה', 'File': 'קובץ', 'Appearance': 'מראה', 'Site design': 'עיצוב האתר', 'Menus': 'תפריטים', 'Menu|singular': 'תפריט',
-  'Modules': 'מודולים', 'Installed modules': 'מודולים מותקנים', 'Users': 'משתמשים', 'User': 'משתמש', 'Settings': 'הגדרות',
+  'Plugins': 'תוספים', 'Installed plugins': 'תוספים מותקנים', 'Users': 'משתמשים', 'User': 'משתמש', 'Settings': 'הגדרות',
   'View site': 'לצפייה באתר', 'New': 'חדש', 'Hello, {name}': 'שלום, {name}', 'My profile': 'הפרופיל שלי',
 
   // Dashboard
@@ -20,9 +20,10 @@ export const he = {
   'Title': 'כותרת', 'Name': 'שם', 'Description': 'תיאור', 'Date': 'תאריך', 'URL': 'כתובת', 'Status': 'מצב', 'None': 'ללא', 'Add': 'הוספה', 'Remove': 'הסרה', 'Save': 'שמירה', 'Saved.': 'נשמר.', 'Close': 'סגירה', 'Cancel': 'ביטול', 'Search': 'חיפוש',
   'Edit': 'עריכה', 'Update': 'עדכון', 'Publish': 'פרסום', 'Preview': 'תצוגה מקדימה', 'View': 'הצגה', 'Delete': 'מחיקה', 'Delete permanently': 'מחיקה לצמיתות', 'Published': 'מפורסם', 'Draft': 'טיוטה', 'Updated': 'עודכן', 'Save draft': 'שמירת טיוטה', 'Move to draft': 'העברה לטיוטה', 'Email': 'אימייל', 'Received': 'התקבל',
 
-  // Modules
-  '"{name}" is on.': '"{name}" פעיל.', '"{name}" is off.': '"{name}" כבוי.', 'Turn on': 'הפעלה', 'Turn off': 'כיבוי', 'Module': 'מודול', 'Version {version}': 'גרסה {version}', 'No modules are installed.': 'לא מותקנים מודולים.',
-  'New modules are added in the site\'s code and then appear here. Turning a module off does not delete its data.': 'מודול חדש מתווסף דרך הקוד של האתר, ואז מופיע כאן. כיבוי לא מוחק את הנתונים שלו.',
+  // Plugins
+  '"{name}" is on.': '"{name}" פעיל.', '"{name}" is off.': '"{name}" כבוי.', 'Turn on': 'הפעלה', 'Turn off': 'כיבוי', 'Plugin': 'תוסף', 'Version {version}': 'גרסה {version}', 'No plugins are installed.': 'לא מותקנים תוספים.',
+  'Turning a plugin off hides it and keeps its data.': 'כיבוי מסתיר את התוסף ושומר את הנתונים שלו.', 'Add a plugin': 'הוספת תוסף', 'Find plugins': 'חיפוש תוספים', 'By {name}': 'מאת {name}',
+  'Plugins are code, so they are added in the project and go live with the next deploy. Ask your developer, or run:': 'תוספים הם קוד, ולכן מוסיפים אותם בפרויקט והם עולים לאתר בהעלאה הבאה. אפשר לבקש מהמפתח, או להריץ:',
 
   // Media library
   'Media library': 'ספריית מדיה', 'Upload files': 'העלאת קבצים', 'or drag them here': 'או גרירה לכאן', 'Search media': 'חיפוש במדיה', 'No files found.': 'לא נמצאו קבצים.', 'The library is empty. Upload the first file here.': 'הספרייה ריקה. מעלים כאן את הקובץ הראשון.',
@@ -42,7 +43,7 @@ export const he = {
   'Take this off the site and turn it back into a draft?': 'להוריד מהאתר ולהחזיר לטיוטה?', 'Taken off the site and saved as a draft.': 'ירד מהאתר ונשמר כטיוטה.', 'You have unsaved changes. Leave anyway?': 'יש שינויים שלא נשמרו. לצאת בכל זאת?',
   'Back to {plural}': 'חזרה ל{plural}', 'Blocks': 'בלוקים', 'Outline': 'מבנה', 'Undo': 'ביטול הפעולה האחרונה', 'Redo': 'ביצוע מחדש', 'Read only': 'לקריאה בלבד', 'Saving…': 'שומר…', 'Unsaved changes': 'יש שינויים שלא נשמרו',
   'Preview width': 'רוחב התצוגה', 'Desktop': 'מחשב', 'Tablet': 'טאבלט', 'Phone': 'נייד', 'Close message': 'סגירת ההודעה', 'Add a block': 'הוספת בלוק', 'Search blocks': 'חיפוש בלוק', 'No block matches.': 'לא נמצא בלוק כזה.', 'Page outline': 'מבנה העמוד', 'No blocks yet.': 'עוד אין בלוקים.', 'Add a title': 'הוספת כותרת', 'The page': 'העמוד', 'Block': 'בלוק', 'Older versions': 'גרסאות קודמות',
-  'This block belongs to a module that is off, so visitors do not see it.': 'הבלוק הזה שייך למודול כבוי. הוא לא מוצג באתר.', 'Click a block on the page to edit it.': 'לוחצים על בלוק בעמוד כדי לערוך אותו.',
+  'This block belongs to a plugin that is off, so visitors do not see it.': 'הבלוק הזה שייך לתוסף כבוי. הוא לא מוצג באתר.', 'Click a block on the page to edit it.': 'לוחצים על בלוק בעמוד כדי לערוך אותו.',
   '{label}: edited on the page itself. Click the text and start typing.': '{label}: נערך ישירות בתוך העמוד. לוחצים על הטקסט ומתחילים לכתוב.', 'The block editor does not support the field "{label}" ({type}).': 'השדה "{label}" ({type}) לא נתמך בעורך הבלוקים.',
   'Move up|row': 'למעלה', 'Move down|row': 'למטה', 'Replace': 'החלפה', 'Choose from media': 'בחירה מהמדיה', 'Choose an image': 'בחירת תמונה', 'There is nothing here yet.': 'עוד אין כאן פריטים.', 'New category': 'קטגוריה חדשה', 'General': 'כללי',
 
@@ -57,7 +58,7 @@ export const he = {
 
   // Menus and users
   'Text': 'טקסט', 'Page on this site': 'עמוד באתר', 'Or another address': 'או כתובת אחרת', 'Such as {path} or https://example.com': 'למשל {path} או https://example.com', 'Open in a new tab': 'לפתוח בלשונית חדשה', 'Menu name': 'שם התפריט', 'Location': 'מיקום', 'Top of the site': 'ראש האתר', 'Bottom of the site': 'תחתית האתר', 'Items': 'פריטים', 'Item': 'פריט', 'Submenu': 'תת-תפריט',
-  'Role': 'תפקיד', 'Manager': 'מנהל', 'Editor': 'עורך', 'Author': 'כותב', 'Authors save drafts. Editors publish. Managers also handle users, modules and settings.': 'כותב שומר טיוטות. עורך מפרסם. מנהל גם מנהל משתמשים, מודולים והגדרות.',
+  'Role': 'תפקיד', 'Manager': 'מנהל', 'Editor': 'עורך', 'Author': 'כותב', 'Authors save drafts. Editors publish. Managers also handle users, plugins and settings.': 'כותב שומר טיוטות. עורך מפרסם. מנהל גם מנהל משתמשים, תוספים והגדרות.',
 
   // Settings and design
   'Site name': 'שם האתר', 'Tagline': 'תיאור קצר', 'Home page': 'עמוד הבית', 'Empty: the home page shows the latest posts': 'ריק: עמוד הבית מציג את הפוסטים האחרונים', 'Posts per page': 'פוסטים בעמוד', 'Let search engines show this site': 'לאפשר לגוגל להציג את האתר',

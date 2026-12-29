@@ -1,0 +1,10 @@
+{
+  "name": "word-next-plugin-events",
+  "version": "0.1.0",
+  "description": "Events for word-next sites: dates, places, an upcoming list and add-to-calendar",
+  "license": "MIT",
+  "author": "Eran Lipshtain",
+  "repository": { "type": "git", "url": "git+https://github.com/eranlipi/word-next.git", "directory": "packages/plugin-events" },
+  "keywords": ["word-next-plugin", "events", "calendar"],
+  "publishConfig": { "access": "public" }
+}

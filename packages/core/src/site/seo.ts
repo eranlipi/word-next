@@ -1,5 +1,6 @@
 import 'server-only'
 import type { Metadata, MetadataRoute } from 'next'
+import { liveContent } from '../lib/plugins'
 import { applyTokens } from '../lib/tokens'
 import { getContext, pathOf, type Doc, type Route } from './queries'
 
@@ -29,11 +30,11 @@ export async function routeMetadata(route: Route | null, path: string): Promise<
 }
 
 export async function sitemapEntries(): Promise<MetadataRoute.Sitemap> {
-  const { payload, site, settings } = await getContext()
+  const { payload, site, settings, plugins } = await getContext()
   if (settings.searchVisible === false) return []
   const homeId = (settings.homepage as { id?: number } | null)?.id
   const lists = await Promise.all(
-    ['pages', 'posts', ...(site.content ?? []).map((c) => c.slug)].map(async (slug) => {
+    ['pages', 'posts', ...liveContent(site, plugins).map((c) => c.slug)].map(async (slug) => {
       const res = await payload.find({ collection: slug as never, pagination: false, depth: 0, where: { _status: { equals: 'published' } }, select: { slug: true, updatedAt: true, seo: true } as never })
       return (res.docs as unknown as Doc[])
         .filter((d) => d.slug && !(d.seo as { noindex?: boolean } | undefined)?.noindex && !(slug === 'pages' && d.id === homeId))

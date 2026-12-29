@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import readline from 'node:readline/promises'
 import { fileURLToPath } from 'node:url'
-import { fetchTemplate, isOutside } from './fetch.mjs'
+import { fetchTemplate, isOutside } from './lib/fetch.mjs'
 import { sync } from './lib/sync.mjs'
 import { applyTemplate, readTemplate } from './lib/template-rules.mjs'
 

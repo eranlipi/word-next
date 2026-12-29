@@ -2,6 +2,7 @@
 import { add } from './add.mjs'
 import { check } from './check.mjs'
 import { setup } from './setup.mjs'
+import { addPlugin, checkPlugin, exportPlugin, listPlugins, removePlugin, updatePlugin } from './plugin.mjs'
 import { sync } from './sync.mjs'
 import { checkTemplate, exportTemplate } from './template.mjs'
 
@@ -11,7 +12,15 @@ const help = `word-next
   wn setup                    First run: writes .env, starts the database and creates the tables
   wn add block <name>         New block: fields and component
   wn add content <name>       New content type with its own address
-  wn add module <name>        New module
+  wn add plugin <name>        Starts a new plugin of your own
+
+  wn plugin add <package>     Installs a plugin: an npm package, github:user/repo, a folder or a .tgz file
+  wn plugin update <name>     Brings its newest version. Add an address to update from somewhere else
+  wn plugin remove <name>     Deletes a plugin's code from the site
+  wn plugin list              Shows the installed plugins and where they came from
+  wn plugin check <folder>    Checks a plugin before you share it
+  wn plugin export <name> <folder>   Prepares a plugin of this site for sharing
+
   wn sync                     Rebuilds the registries from the folders (add does this for you)
   wn template export <folder> Turns this site's design into a template others can use
   wn template check <folder>  Checks a template before you share it
@@ -24,6 +33,12 @@ try {
   else if (command === 'add') await add(args)
   else if (command === 'sync') sync(process.cwd())
   else if (command === 'check') process.exitCode = check(process.cwd()) ? 0 : 1
+  else if (command === 'plugin' && args[0] === 'add') addPlugin(process.cwd(), args[1])
+  else if (command === 'plugin' && args[0] === 'update') updatePlugin(process.cwd(), args[1], args.slice(2))
+  else if (command === 'plugin' && args[0] === 'remove') removePlugin(process.cwd(), args[1])
+  else if (command === 'plugin' && args[0] === 'list') listPlugins(process.cwd())
+  else if (command === 'plugin' && args[0] === 'check') process.exitCode = checkPlugin(args[1] ?? '.') ? 0 : 1
+  else if (command === 'plugin' && args[0] === 'export') exportPlugin(process.cwd(), args[1], args[2])
   else if (command === 'template' && args[0] === 'export') exportTemplate(process.cwd(), args[1])
   else if (command === 'template' && args[0] === 'check') process.exitCode = checkTemplate(args[1] ?? '.') ? 0 : 1
   else {

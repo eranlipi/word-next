@@ -1,8 +1,8 @@
 import type { Field, GlobalConfig } from 'payload'
 import { admins, editors, loggedIn } from '../access'
-import type { ModuleDefinition } from '../define'
+import type { PluginDefinition } from '../define'
 import { refreshAfterGlobal } from '../fields'
-import { moduleSettingsSlug } from '../lib/modules'
+import { pluginSettingsSlug } from '../lib/plugins'
 import { getSite } from '../lib/registry'
 import { all, words, type Text } from '../lib/words'
 
@@ -74,19 +74,20 @@ export const appearance: GlobalConfig = {
   ],
 }
 
-export const moduleState: GlobalConfig = {
+export const pluginState: GlobalConfig = {
   slug: 'module-state',
-  label: all('Modules'),
+  label: all('Plugins'),
   access: { read: loggedIn, update: admins },
   admin: { hidden: true },
   hooks: { afterChange: [refreshAfterGlobal] },
   fields: [{ name: 'state', type: 'json' }],
 }
 
-export const moduleSettings = (m: ModuleDefinition): GlobalConfig => ({
-  slug: moduleSettingsSlug(m.slug),
+export const pluginSettings = (m: PluginDefinition): GlobalConfig => ({
+  slug: pluginSettingsSlug(m.slug),
   label: m.label,
-  access: { read: loggedIn, update: admins },
+  // Settings may hold keys to other services, so authors and editors cannot read them.
+  access: { read: admins, update: admins },
   hooks: { afterChange: [refreshAfterGlobal] },
   fields: m.settings!,
 })

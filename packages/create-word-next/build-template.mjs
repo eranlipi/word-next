@@ -8,7 +8,7 @@ import { readTemplate } from '../core/cli/template-rules.mjs'
 const here = path.dirname(fileURLToPath(import.meta.url))
 const root = path.resolve(here, '../..')
 const out = path.join(here, 'template')
-const SKIP = /^(packages|templates|tests|docs|\.github)\/|^(README(\.he)?\.md|LICENSE|package-lock\.json|playwright\.config\.ts|scripts\/(reset-test-db|test-package)\.sh)$/
+const SKIP = /^(packages|templates|tests|docs|\.github)\/|^(README(\.he)?\.md|LICENSE|package-lock\.json|playwright\.config\.ts|scripts\/(reset-test-db|test-package|test-plugin)\.sh)$/
 
 fs.rmSync(out, { recursive: true, force: true })
 const files = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' }).split('\0').filter((f) => f && !SKIP.test(f))
@@ -64,6 +64,6 @@ for (const { name } of fs.readdirSync(path.join(root, 'templates'), { withFileTy
   if (problems.length) throw new Error(`templates/${name}:\n${problems.join('\n')}`)
   fs.cpSync(path.join(root, 'templates', name), path.join(designs, name), { recursive: true })
 }
-// The creation tool runs before the core is installed, so it carries the two files it needs.
+// The creation tool runs before the core is installed, so it carries the files it needs.
 fs.mkdirSync(path.join(here, 'lib'), { recursive: true })
-for (const file of ['sync.mjs', 'template-rules.mjs']) fs.copyFileSync(path.join(here, '../core/cli', file), path.join(here, 'lib', file))
+for (const file of ['fetch.mjs', 'sync.mjs', 'template-rules.mjs']) fs.copyFileSync(path.join(here, '../core/cli', file), path.join(here, 'lib', file))

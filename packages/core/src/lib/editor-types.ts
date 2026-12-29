@@ -9,6 +9,8 @@ export type FieldSchema = {
   options?: { label: string; value: string }[]
   relationTo?: string
   hasMany?: boolean
+  /** A date field that also asks for the time of day. */
+  withTime?: boolean
   min?: number
   max?: number
   defaultValue?: unknown

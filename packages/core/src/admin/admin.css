@@ -220,3 +220,7 @@ a.wn-title:hover { color: var(--wn-accent-dark); }
 }
 /* The block editor takes over the whole screen. */
 body:has(.wn-editor) :is(.wn-bar, .wn-side, .wn-burger) { display: none; }
+
+.wn-addplugin { padding: 0 16px; margin-block: 12px 16px; max-width: 720px; }
+.wn-addplugin summary { padding-block: 12px; cursor: pointer; font-weight: 600; }
+.wn-addplugin pre { padding: 10px 12px; background: #f0f0f1; overflow-x: auto; }

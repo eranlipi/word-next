@@ -1,5 +1,6 @@
-export { defineBlock, defineContent, defineModule, defineSite } from './define'
-export type { BlockDefinition, BlockLoader, ContentDefinition, ModuleDefinition, SiteDefinition } from './define'
+export { defineBlock, defineContent, definePlugin, defineSite, ownedBy } from './define'
+export type { BlockDefinition, BlockLoader, ContentDefinition, PluginDefinition, SiteDefinition } from './define'
+export { emit } from './events'
 export type { CoreEvents, EventHandlers } from './events'
 export { say } from './lib/words'
 export type { Text } from './lib/words'

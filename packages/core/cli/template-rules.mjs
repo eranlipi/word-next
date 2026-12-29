@@ -1,13 +1,13 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
-// A template is a design: blocks, a theme and sample content. Features with data of their own belong in modules,
+// A template is a design: blocks, a theme and sample content. Features with data of their own belong in plugins,
 // and nothing in a template may touch the admin, sign-in, settings of the server or the database structure.
 const ALLOWED = [/^blocks\/[a-z][a-z0-9-]*\/[\w.-]+\.(tsx?|css)$/, /^theme\/([\w-]+\/)*[\w.-]+\.(tsx?|css|woff2)$/, /^scripts\/seed\.ts$/, /^public\/([\w-]+\/)*[\w.-]+\.(png|jpe?g|webp|avif|woff2)$/]
 // Files about the template itself. They are read or skipped, and never reach the new site.
 const ABOUT = /^(template\.json|package\.json|(README|LICEN[CS]E|CHANGELOG)[\w.-]*|screenshots?(\.\w+|\/.*)|\..*|blocks\/registry[\w.]*)$/i
 
-const walk = (dir, base = dir) =>
+export const walk = (dir, base = dir) =>
   fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
     const full = path.join(dir, e.name)
     const name = path.relative(base, full).split(path.sep).join('/')

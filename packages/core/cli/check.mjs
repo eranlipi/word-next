@@ -41,7 +41,7 @@ export function findHardcoded(source, file = 'file.tsx') {
 const walk = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)])) : [])
 
 export function check(root, log = console.log) {
-  const files = ['blocks', 'theme', 'modules', 'app/(site)'].flatMap((d) => walk(path.join(root, d))).filter((f) => f.endsWith('.tsx') && !path.basename(f).startsWith('registry.'))
+  const files = ['blocks', 'theme', 'plugins', 'app/(site)'].flatMap((d) => walk(path.join(root, d))).filter((f) => f.endsWith('.tsx') && !path.basename(f).startsWith('registry.'))
   const problems = files.flatMap((f) => findHardcoded(fs.readFileSync(f, 'utf8'), f).map((p) => ({ ...p, file: path.relative(root, f) })))
   for (const p of problems) log(`${p.file}:${p.line}  "${p.text}"`)
   log(problems.length

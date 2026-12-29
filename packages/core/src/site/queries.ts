@@ -4,7 +4,7 @@ import { draftMode, headers } from 'next/headers'
 import { getPayload, type Payload, type Where } from 'payload'
 import { cache } from 'react'
 import type { SiteDefinition } from '../define'
-import { getModuleState, moduleSettingsSlug } from '../lib/modules'
+import { getPluginState, liveContent, pluginSettingsSlug } from '../lib/plugins'
 import { getSite } from '../lib/registry'
 import { toSharedValues, type SharedValues } from '../lib/tokens'
 import { say, words } from '../lib/words'
@@ -19,7 +19,7 @@ export type SiteContext = {
   site: SiteDefinition
   settings: Record<string, unknown>
   appearance: Record<string, unknown>
-  modules: Record<string, boolean>
+  plugins: Record<string, boolean>
   values: SharedValues
   /** True when a signed-in user is previewing a draft. */
   preview: boolean
@@ -34,19 +34,19 @@ const isPreview = cache(async (payload: Payload) => {
 /** Everything a page needs that is not the page itself. Read once per request. */
 export const getContext = cache(async (): Promise<SiteContext> => {
   const payload = await getPayload({ config })
-  const [settings, appearance, modules, preview] = await Promise.all([
+  const [settings, appearance, plugins, preview] = await Promise.all([
     payload.findGlobal({ slug: 'settings' as never, depth: 1 }) as Promise<Record<string, unknown>>,
     payload.findGlobal({ slug: 'appearance' as never, depth: 1 }) as Promise<Record<string, unknown>>,
-    getModuleState(payload),
+    getPluginState(payload),
     isPreview(payload),
   ])
-  return { payload, site: getSite(), settings, appearance, modules, values: toSharedValues(settings.values), preview }
+  return { payload, site: getSite(), settings, appearance, plugins, values: toSharedValues(settings.values), preview }
 })
 
-export const getModuleSettings = cache(async (slug: string): Promise<Record<string, unknown> | null> => {
-  const { payload, modules } = await getContext()
-  if (!modules[slug]) return null
-  return (await payload.findGlobal({ slug: moduleSettingsSlug(slug) as never, depth: 1 })) as Record<string, unknown>
+export const getPluginSettings = cache(async (slug: string): Promise<Record<string, unknown> | null> => {
+  const { payload, plugins } = await getContext()
+  if (!plugins[slug]) return null
+  return (await payload.findGlobal({ slug: pluginSettingsSlug(slug) as never, depth: 1 })) as Record<string, unknown>
 })
 
 const published = { _status: { equals: 'published' } } as const
@@ -64,9 +64,9 @@ export const findById = cache(async (collection: string, id: number | string): P
   return doc && (preview || doc._status === 'published') ? hideAuthor(doc) : null
 })
 
-export async function listDocs(collection: string, { page = 1, limit = 9, where }: { page?: number; limit?: number; where?: Where } = {}) {
+export async function listDocs(collection: string, { page = 1, limit = 9, where, sort = '-publishedAt' }: { page?: number; limit?: number; where?: Where; sort?: string } = {}) {
   const { payload } = await getContext()
-  const res = await payload.find({ collection: collection as never, where: where ? { and: [published, where] } : published, sort: '-publishedAt', page, limit, depth: 1 })
+  const res = await payload.find({ collection: collection as never, where: where ? { and: [published, where] } : published, sort, page, limit, depth: 1 })
   return { docs: (res.docs as unknown as Doc[]).map((d) => hideAuthor(d)), page: res.page ?? 1, totalPages: res.totalPages }
 }
 
@@ -85,10 +85,10 @@ export type Route =
 
 /** Finds what a URL shows. The order is the same idea as WordPress's template hierarchy. */
 export const resolveRoute = cache(async (joined: string): Promise<Route | null> => {
-  const { site, settings } = await getContext()
+  const { site, settings, plugins } = await getContext()
   const parts = joined ? joined.split('/') : []
   const limit = Number(settings.postsPerPage) || 9
-  const blog = { slug: 'posts', path: site.blogPath, plural: words(site.lang)('Blog') }
+  const blog = { slug: 'posts', path: site.blogPath, plural: words(site.lang)('Blog'), sort: undefined }
 
   if (parts.length === 0) {
     const home = settings.homepage as { id: number } | number | null | undefined
@@ -98,7 +98,7 @@ export const resolveRoute = cache(async (joined: string): Promise<Route | null> 
     return { kind: 'archive', home: true, archive: { title: String(settings.siteName ?? ''), collection: 'posts', path: blog.path, ...(await listDocs('posts', { limit })) } }
   }
 
-  const type = [blog, ...(site.content ?? [])].find((t) => t.path === parts[0])
+  const type = [blog, ...liveContent(site, plugins)].find((t) => t.path === parts[0])
   if (type) {
     const rest = parts.slice(1)
     if (type.slug === 'posts' && rest[0] === 'category' && rest[1]) {
@@ -112,7 +112,7 @@ export const resolveRoute = cache(async (joined: string): Promise<Route | null> 
     }
     const page = pageNumber(rest)
     if (page) {
-      const list = await listDocs(type.slug, { limit, page })
+      const list = await listDocs(type.slug, { limit, page, sort: type.sort })
       if (page > 1 && !list.docs.length) return null
       return { kind: 'archive', archive: { title: say(type.plural, site.lang), collection: type.slug, path: type.path, ...list } }
     }
@@ -136,15 +136,16 @@ const pageNumber = (rest: string[]): number | null => {
 export type MenuLink = { label: string; href: string; newTab: boolean; children: MenuLink[] }
 
 export const getMenu = cache(async (location: 'header' | 'footer'): Promise<MenuLink[]> => {
-  const { payload, site, settings } = await getContext()
+  const { payload, site, settings, plugins } = await getContext()
   const homeId = (settings.homepage as { id?: number } | null)?.id
+  const off = new Set((site.content ?? []).filter((c) => c.plugin && !plugins[c.plugin]).map((c) => c.slug))
   const res = await payload.find({ collection: 'menus' as never, where: { location: { equals: location } }, limit: 1, depth: 1 })
   const toLinks = (rows: unknown): MenuLink[] =>
     (Array.isArray(rows) ? rows : []).flatMap((row) => {
       const target = row.page?.value as Doc | null | undefined
       const isDoc = target && typeof target === 'object'
       // A link to something unpublished or deleted is left out instead of leading to a 404.
-      if (row.page && (!isDoc || target.deletedAt || (row.page.relationTo !== 'categories' && target._status !== 'published'))) return []
+      if (row.page && (!isDoc || off.has(row.page.relationTo) || target.deletedAt || (row.page.relationTo !== 'categories' && target._status !== 'published'))) return []
       const href = isDoc ? (row.page.relationTo === 'pages' && target.id === homeId ? '/' : pathOf(row.page.relationTo, String(target.slug), site)) : String(row.url || '/')
       return [{ label: String(row.label), href, newTab: Boolean(row.newTab), children: toLinks(row.children) }]
     })

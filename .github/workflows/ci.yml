@@ -11,6 +11,7 @@ jobs:
       matrix:
         include:
           - { template: starter, tests: english }
+          - { template: starter, tests: events, plugin: true }
           - { template: services, tests: services }
           - { template: clinic, tests: clinic }
     runs-on: ubuntu-latest
@@ -33,7 +34,9 @@ jobs:
         run: |
           npm ci
           npx playwright install --with-deps chromium
-          (cd "$RUNNER_TEMP/packages/my-site" && npm run setup && if [ ${{ matrix.template }} != starter ]; then npm run seed; fi && (npm start &))
+          (cd "$RUNNER_TEMP/packages/my-site" && npm run setup && if [ ${{ matrix.template }} != starter ]; then npm run seed; fi)
+          if [ "${{ matrix.plugin }}" = true ]; then bash scripts/test-plugin.sh "$RUNNER_TEMP/packages/my-site"; fi
+          (cd "$RUNNER_TEMP/packages/my-site" && (npm start &))
           npx --yes wait-on -t 60000 http://localhost:3000
           npx playwright test ${{ matrix.tests }}
       - uses: actions/upload-artifact@v4

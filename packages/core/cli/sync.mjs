@@ -6,7 +6,7 @@ const camel = (s) => s.replace(/-(\w)/g, (_, c) => c.toUpperCase())
 const has = (...p) => fs.existsSync(path.join(...p))
 const folders = (dir, file) => (fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }).filter((e) => e.isDirectory() && has(dir, e.name, file)).map((e) => e.name).sort() : [])
 
-/** Writes the files that connect blocks, content types and modules to the site. Returns what it found. */
+/** Writes the files that connect blocks, content types and plugins to the site. Returns what it found. */
 export function sync(root, log = console.log) {
   const at = (...p) => path.join(root, ...p)
   const write = (file, body) => {
@@ -14,24 +14,49 @@ export function sync(root, log = console.log) {
     const next = NOTE + body
     if (!has(root, file) || fs.readFileSync(at(file), 'utf8') !== next) fs.writeFileSync(at(file), next)
   }
-  const imports = (list, file, prefix = '') => list.map((n) => `import ${prefix}${camel(n)} from './${n}${file}'\n`).join('')
+  const plugins = folders(at('plugins'), 'index.ts')
 
-  const blocks = folders(at('blocks'), 'fields.ts')
-  for (const name of blocks) if (!has(root, 'blocks', name, 'index.tsx')) throw new Error(`blocks/${name} has fields.ts but no index.tsx`)
-  const loaders = blocks.filter((n) => has(root, 'blocks', n, 'data.ts'))
-  write('blocks/registry.fields.ts', `import type { Block } from 'payload'\n${imports(blocks, '/fields')}\nexport const blocks: Block[] = [${blocks.map(camel).join(', ')}]\n`)
-  write('blocks/registry.components.tsx', `import type { BlockComponent } from '@word-next/core/site'\n${imports(blocks, '', 'B')}\nexport const components = {\n${blocks.map((n) => `  '${n}': B${camel(n)},\n`).join('')}} as unknown as Record<string, BlockComponent>\n`)
-  write('blocks/registry.loaders.ts', `import type { BlockLoader } from '@word-next/core'\n${imports(loaders, '/data')}\nexport const loaders: Record<string, BlockLoader> = { ${loaders.map((n) => `'${n}': ${camel(n)}`).join(', ')} }\n`)
+  // The site's own blocks, and those that plugins bring. A site's block with the same name replaces the plugin's, and still belongs to it.
+  const found = new Map()
+  for (const plugin of plugins) {
+    for (const name of folders(at('plugins', plugin, 'blocks'), 'fields.ts')) {
+      if (found.has(name)) throw new Error(`The plugins "${found.get(name).plugin}" and "${plugin}" both have a block named "${name}". Rename or remove one of them.`)
+      found.set(name, { name, plugin, dir: `plugins/${plugin}/blocks/${name}` })
+    }
+  }
+  for (const name of folders(at('blocks'), 'fields.ts')) found.set(name, { name, plugin: found.get(name)?.plugin, dir: `blocks/${name}` })
+  const blocks = [...found.values()].sort((a, b) => (a.name < b.name ? -1 : 1))
+  for (const b of blocks) if (!has(root, b.dir, 'index.tsx')) throw new Error(`${b.dir} has fields.ts but no index.tsx`)
+  const loaders = blocks.filter((b) => has(root, b.dir, 'data.ts'))
+  const from = (b) => (b.dir.startsWith('blocks/') ? `./${b.name}` : `../${b.dir}`)
+  const imports = (list, file, prefix = '') => list.map((b) => `import ${prefix}${camel(b.name)} from '${from(b)}${file}'\n`).join('')
+  const owned = blocks.some((b) => b.plugin)
+  write('blocks/registry.fields.ts', `import type { Block } from 'payload'\n${owned ? "import { ownedBy } from '@word-next/core'\n" : ''}${imports(blocks, '/fields')}\nexport const blocks: Block[] = [${blocks.map((b) => (b.plugin ? `ownedBy('${b.plugin}', ${camel(b.name)})` : camel(b.name))).join(', ')}]\n`)
+  write('blocks/registry.components.tsx', `import type { BlockComponent } from '@word-next/core/site'\n${imports(blocks, '', 'B')}\nexport const components = {\n${blocks.map((b) => `  '${b.name}': B${camel(b.name)},\n`).join('')}} as unknown as Record<string, BlockComponent>\n`)
+  write('blocks/registry.loaders.ts', `import type { BlockLoader } from '@word-next/core'\n${imports(loaders, '/data')}\nexport const loaders: Record<string, BlockLoader> = { ${loaders.map((b) => `'${b.name}': ${camel(b.name)}`).join(', ')} }\n`)
   write('blocks/registry.ts', `import { components } from './registry.components'\nimport { loaders } from './registry.loaders'\n\nexport const registry = { components, loaders }\n`)
 
   const content = fs.existsSync(at('content')) ? fs.readdirSync(at('content')).filter((f) => f.endsWith('.ts') && f !== 'registry.ts').map((f) => f.slice(0, -3)).sort() : []
-  write('content/registry.ts', `import type { ContentDefinition } from '@word-next/core'\n${imports(content, '')}\nexport const content: ContentDefinition[] = [${content.map(camel).join(', ')}]\n`)
+  write('content/registry.ts', `import type { ContentDefinition } from '@word-next/core'\n${content.map((n) => `import ${camel(n)} from './${n}'\n`).join('')}\nexport const content: ContentDefinition[] = [${content.map(camel).join(', ')}]\n`)
 
-  const modules = folders(at('modules'), 'index.ts')
-  const ends = modules.filter((n) => has(root, 'modules', n, 'site.tsx'))
-  write('modules/registry.ts', `import type { ModuleDefinition } from '@word-next/core'\n${imports(modules, '')}\nexport const modules: ModuleDefinition[] = [${modules.map(camel).join(', ')}]\n`)
-  write('modules/registry.site.tsx', `import type React from 'react'\n${imports(ends, '/site', 'M')}\n/** Shown at the end of every public page. Each one hides itself when its module is off. */\nexport const SiteEnds: React.ComponentType[] = [${ends.map((n) => `M${camel(n)}`).join(', ')}]\n`)
+  const ends = plugins.filter((n) => has(root, 'plugins', n, 'site.tsx'))
+  write('plugins/registry.ts', `import type { PluginDefinition } from '@word-next/core'\n${plugins.map((n) => `import ${camel(n)} from './${n}'\n`).join('')}\nexport const plugins: PluginDefinition[] = [${plugins.map(camel).join(', ')}]\n`)
+  write('plugins/registry.site.tsx', `import type React from 'react'\n${ends.map((n) => `import P${camel(n)} from './${n}/site'\n`).join('')}\n/** Shown at the end of every public page. Each one hides itself when its plugin is off. */\nexport const SiteEnds: Record<string, React.ComponentType> = { ${ends.map((n) => `'${n}': P${camel(n)}`).join(', ')} }\n`)
+  // plugins/<plugin>/pages/<type>.item.tsx and <type>.archive.tsx
+  const pages = {}
+  const pageImports = []
+  for (const plugin of plugins) {
+    const dir = at('plugins', plugin, 'pages')
+    for (const file of fs.existsSync(dir) ? fs.readdirSync(dir).sort() : []) {
+      const [, type, kind] = file.match(/^([a-z][a-z0-9-]*)\.(item|archive)\.tsx$/) ?? []
+      if (!type) continue
+      const name = `${camel(type)}${kind === 'item' ? 'Item' : 'Archive'}`
+      pageImports.push(`import ${name} from './${plugin}/pages/${type}.${kind}'\n`)
+      ;(pages[type] ??= []).push(`${kind === 'item' ? 'Item' : 'Archive'}: ${name}`)
+    }
+  }
+  write('plugins/registry.pages.ts', `import type { ContentPages } from '@word-next/core/site'\n${pageImports.join('')}\n/** Plugins' own designs for the pages of their content types. */\nexport const pages: Record<string, ContentPages> = { ${Object.entries(pages).map(([type, parts]) => `'${type}': { ${parts.join(', ')} }`).join(', ')} }\n`)
 
-  log(`✔ ${blocks.length} blocks, ${content.length} content types, ${modules.length} modules`)
-  return { blocks, content, modules }
+  log(`✔ ${blocks.length} blocks, ${content.length} content types, ${plugins.length} plugins`)
+  return { blocks: blocks.map((b) => b.name), content, plugins }
 }

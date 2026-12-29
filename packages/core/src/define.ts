@@ -1,4 +1,4 @@
-import type { Block, CollectionConfig, Field, Payload } from 'payload'
+import type { Block, CollectionConfig, Endpoint, Field, Payload } from 'payload'
 import type { EventHandlers } from './events'
 import type { Text } from './lib/words'
 
@@ -8,8 +8,8 @@ export type BlockMeta = {
   icon?: string
   /** Group heading in the block inserter. */
   category?: Text
-  /** Slug of the module this block belongs to. The block disappears when the module is off. */
-  module?: string
+  /** Slug of the plugin this block belongs to. The block disappears when the plugin is off. Blocks inside a plugin get it by themselves. */
+  plugin?: string
 }
 
 export type BlockDefinition = {
@@ -23,8 +23,11 @@ export const defineBlock = (def: BlockDefinition): Block => ({
   slug: def.slug,
   labels: { singular: def.label, plural: def.label },
   fields: def.fields,
-  custom: { wn: { icon: def.icon ?? '▦', category: def.category, module: def.module } },
+  custom: { wn: { icon: def.icon ?? '▦', category: def.category, plugin: def.plugin } },
 })
+
+/** Used by the generated registries: ties a block to the plugin whose folder it is in. */
+export const ownedBy = (plugin: string, block: Block): Block => ({ ...block, custom: { ...block.custom, wn: { ...(block.custom?.wn as object), plugin } } })
 
 export type ContentDefinition = {
   /** Collection slug, in English. */
@@ -35,29 +38,39 @@ export type ContentDefinition = {
   path: string
   /** Extra fields, shown in the editor's side panel. */
   fields?: Field[]
+  /** Order of the list page, such as "-startsAt". Newest first when left out. */
+  sort?: string
+  /** Filled in by the core for content types that come from a plugin. */
+  plugin?: string
 }
 
 export const defineContent = (def: ContentDefinition): ContentDefinition => def
 
 export type NavItem = { label: Text; href: string }
 
-export type ModuleDefinition = {
+export type PluginDefinition = {
   slug: string
   label: Text
   description: Text
   version?: string
-  /** On by default? Site managers can switch it at /admin/modules. */
+  author?: string
+  /** On right after it is installed? Off when left out. Site managers can switch it at /admin/plugins. */
   defaultEnabled?: boolean
+  /** Collections for data that has no pages of its own, such as messages or orders. */
   collections?: CollectionConfig[]
-  /** Fields for the module's settings screen. */
+  /** Content types with pages, such as events. They show in the menu and the sitemap while the plugin is on. */
+  content?: ContentDefinition[]
+  /** Addresses other services can call, at /api/plugins/<slug>/<path>. Check who is calling: anyone can. */
+  endpoints?: Endpoint[]
+  /** Fields for the plugin's settings screen. Only managers can read them, so keys may be kept here. */
   settings?: Field[]
   /** Links added to the side menu, relative to /admin. */
   nav?: NavItem[]
-  /** Reactions to core events. They run only while the module is on. */
+  /** Reactions to core events. They run only while the plugin is on. */
   on?: EventHandlers
 }
 
-export const defineModule = (def: ModuleDefinition): ModuleDefinition => def
+export const definePlugin = (def: PluginDefinition): PluginDefinition => def
 
 export type SiteDefinition = {
   name: string
@@ -71,7 +84,7 @@ export type SiteDefinition = {
   blogPath: string
   blocks: Block[]
   content?: ContentDefinition[]
-  modules?: ModuleDefinition[]
+  plugins?: PluginDefinition[]
 }
 
 export const defineSite = (def: SiteDefinition): SiteDefinition => def

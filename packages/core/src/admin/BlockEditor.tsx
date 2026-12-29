@@ -307,7 +307,7 @@ export function BlockEditor(p: Props) {
                 <h2>{schema.icon} {schema.label}</h2>
                 <Fields fields={schema.fields} value={block} onChange={(path, v) => setField(block.id, path, v)} />
               </fieldset>
-            ) : <p className="wn-hint wn-pad">{block ? _('This block belongs to a module that is off, so visitors do not see it.') : _('Click a block on the page to edit it.')}</p>}
+            ) : <p className="wn-hint wn-pad">{block ? _('This block belongs to a plugin that is off, so visitors do not see it.') : _('Click a block on the page to edit it.')}</p>}
           </aside>
         )}
       </div>

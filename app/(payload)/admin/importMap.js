@@ -7,7 +7,7 @@ import { TopBar as TopBar_eca62c633f54b28ffee4ee2b0d2cd44d } from '@word-next/co
 import { Icon as Icon_a60df948c8c6720a929103119ec860a9 } from '@word-next/core/admin/Logo'
 import { Logo as Logo_a60df948c8c6720a929103119ec860a9 } from '@word-next/core/admin/Logo'
 import { Dashboard as Dashboard_b94f46d4afc4c9449a315f831f4001fb } from '@word-next/core/admin/Dashboard'
-import { ModulesView as ModulesView_e4b46773f71db29975cd33d65af62664 } from '@word-next/core/admin/ModulesView'
+import { PluginsView as PluginsView_80f395e60da29cfbeb13f4473e198dc0 } from '@word-next/core/admin/PluginsView'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
 
@@ -22,7 +22,7 @@ export const importMap = {
   "@word-next/core/admin/Logo#Icon": Icon_a60df948c8c6720a929103119ec860a9,
   "@word-next/core/admin/Logo#Logo": Logo_a60df948c8c6720a929103119ec860a9,
   "@word-next/core/admin/Dashboard#Dashboard": Dashboard_b94f46d4afc4c9449a315f831f4001fb,
-  "@word-next/core/admin/ModulesView#ModulesView": ModulesView_e4b46773f71db29975cd33d65af62664,
+  "@word-next/core/admin/PluginsView#PluginsView": PluginsView_80f395e60da29cfbeb13f4473e198dc0,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24
 }

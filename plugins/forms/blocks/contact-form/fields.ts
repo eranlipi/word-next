@@ -1,7 +1,7 @@
 import { defineBlock } from '@word-next/core'
 
 export default defineBlock({
-  slug: 'contact-form', label: { en: 'Contact form', he: 'טופס יצירת קשר' }, icon: '✉', category: { en: 'Modules', he: 'מודולים' }, module: 'forms',
+  slug: 'contact-form', label: { en: 'Contact form', he: 'טופס יצירת קשר' }, icon: '✉', category: { en: 'Plugins', he: 'תוספים' },
   fields: [
     { name: 'title', label: { en: 'Title', he: 'כותרת' }, type: 'text', defaultValue: { en: 'Get in touch', he: 'יצירת קשר' } },
     { name: 'text', label: { en: 'Text', he: 'טקסט' }, type: 'textarea' },

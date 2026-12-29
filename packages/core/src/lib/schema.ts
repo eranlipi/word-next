@@ -17,16 +17,16 @@ export function toSchema(fields: Field[], lang: string): FieldSchema[] {
       type: f.type, name: f.name, label: text(f.label) ?? f.name, description: text(f.admin?.description), required: Boolean(f.required),
       options: f.options?.map((o: string | { label: unknown; value: string }) => (typeof o === 'string' ? { label: o, value: o } : { label: text(o.label) ?? o.value, value: o.value })),
       relationTo: Array.isArray(f.relationTo) ? f.relationTo[0] : f.relationTo,
-      hasMany: Boolean(f.hasMany), min: f.min, max: f.max,
+      hasMany: Boolean(f.hasMany), withTime: f.admin?.date?.pickerAppearance === 'dayAndTime' || undefined, min: f.min, max: f.max,
       defaultValue: typeof f.defaultValue === 'function' ? undefined : f.defaultValue,
       fields: f.fields ? toSchema(f.fields, lang) : undefined,
     }]
   })
 }
 
-export const blockSchemas = (blocks: Block[], modules: Record<string, boolean>, lang: string): BlockSchema[] =>
+export const blockSchemas = (blocks: Block[], plugins: Record<string, boolean>, lang: string): BlockSchema[] =>
   blocks.flatMap((b) => {
-    const meta = (b.custom?.wn ?? {}) as { icon?: string; category?: unknown; module?: string }
-    if (meta.module && !modules[meta.module]) return []
+    const meta = (b.custom?.wn ?? {}) as { icon?: string; category?: unknown; plugin?: string }
+    if (meta.plugin && !plugins[meta.plugin]) return []
     return [{ slug: b.slug, label: say(b.labels?.singular, lang) || b.slug, icon: meta.icon ?? '▦', category: say(meta.category, lang) || words(lang)('General'), fields: toSchema(b.fields, lang) }]
   })

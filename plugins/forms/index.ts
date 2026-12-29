@@ -1,5 +1,5 @@
 import { APIError, type CollectionConfig } from 'payload'
-import { anyone, defineModule, editors, say } from '@word-next/core'
+import { anyone, definePlugin, editors, emit, say } from '@word-next/core'
 
 // A simple brake on automated sending: 5 messages per address in 10 minutes, per server.
 const recent = new Map<string, number[]>()
@@ -21,13 +21,17 @@ const submissions: CollectionConfig = {
     beforeValidate: [
       async ({ data, req, operation }) => {
         if (operation !== 'create') return data
-        const state = (await req.payload.findGlobal({ slug: 'module-state' as never, req })) as { state?: Record<string, boolean> }
-        if (state.state?.forms === false) throw new APIError(say({ en: 'This form is closed.', he: 'הטופס סגור.' }, req.i18n.language), 403, undefined, true)
         // People never see this field. Only bots fill it in.
         if (data?.website) throw new APIError(say({ en: 'The message was not sent.', he: 'ההודעה לא נשלחה.' }, req.i18n.language), 400, undefined, true)
         const ip = req.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'local'
         if (tooMany(ip)) throw new APIError(say({ en: 'Too many messages were sent. Try again in a few minutes.', he: 'נשלחו יותר מדי הודעות. אפשר לנסות שוב בעוד כמה דקות.' }, req.i18n.language), 429, undefined, true)
         return data
+      },
+    ],
+    afterChange: [
+      async ({ doc, operation, req }) => {
+        if (operation === 'create') await emit('form.submitted', { doc, req })
+        return doc
       },
     ],
   },
@@ -42,11 +46,13 @@ const submissions: CollectionConfig = {
   ],
 }
 
-export default defineModule({
+export default definePlugin({
   slug: 'forms',
   label: { en: 'Forms and messages', he: 'טפסים ופניות' },
   description: { en: 'Adds a contact form block and keeps what people send on the Messages screen.', he: 'מוסיף בלוק של טופס יצירת קשר ושומר את הפניות במסך "פניות".' },
   version: '0.1.0',
+  author: 'word-next',
+  defaultEnabled: true,
   collections: [submissions],
   nav: [{ label: { en: 'Messages', he: 'פניות' }, href: '/collections/form-submissions' }],
 })

@@ -16,7 +16,7 @@
     "build": "next build",
     "start": "next start",
     "wn": "wn",
-    "check": "wn check && wn template check templates/services && wn template check templates/clinic",
+    "check": "wn check && wn template check templates/services && wn template check templates/clinic && wn plugin check packages/plugin-events",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test tests/unit/*.test.ts",
     "test:e2e": "playwright test site",

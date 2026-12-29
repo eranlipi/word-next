@@ -6,8 +6,8 @@ const pascal = (s) => s.replace(/(^|-)(\w)/g, (_, __, c) => c.toUpperCase())
 
 // New files get their labels in the site's own language.
 const TEXTS = {
-  en: { category: 'Content', title: 'Title', text: 'Text', excerpt: 'Excerpt', image: 'Main image', describe: 'What the module does, in one sentence.', published: 'Published', shown: 'the name editors see', one: 'the name of one', many: 'the name of several' },
-  he: { category: '${t.category}', title: 'כותרת', text: 'טקסט', excerpt: 'תקציר', image: 'תמונה ראשית', describe: 'מה המודול עושה, במשפט אחד.', published: 'פורסם', shown: 'השם שהעורך רואה, בעברית', one: 'בעברית, ביחיד', many: 'בעברית, ברבים' },
+  en: { category: 'Content', title: 'Title', text: 'Text', excerpt: 'Excerpt', image: 'Main image', describe: 'What the plugin does, in one sentence.', published: 'Published', shown: 'the name editors see', one: 'the name of one', many: 'the name of several' },
+  he: { category: '${t.category}', title: 'כותרת', text: 'טקסט', excerpt: 'תקציר', image: 'תמונה ראשית', describe: 'מה התוסף עושה, במשפט אחד.', published: 'פורסם', shown: 'השם שהעורך רואה, בעברית', one: 'בעברית, ביחיד', many: 'בעברית, ברבים' },
 }
 const textsFor = (root) => {
   const file = path.join(root, 'site.locale.ts')
@@ -56,9 +56,9 @@ export default defineContent({
 })
 `
 
-const moduleFile = (name, t) => `import { defineModule } from '@word-next/core'
+const pluginFile = (name, t) => `import { definePlugin } from '@word-next/core'
 
-export default defineModule({
+export default definePlugin({
   slug: '${name}',
   label: '${name}', // ${t.shown}
   description: '${t.describe}',
@@ -72,24 +72,24 @@ export default defineModule({
 })
 `
 
-const RESERVED = { block: ['registry'], content: ['registry', 'posts', 'pages', 'media', 'users', 'menus', 'categories', 'admin', 'api', 'preview', 'editor-canvas', 'blog'], module: ['registry', 'state'] }
+const RESERVED = { block: ['registry'], content: ['registry', 'posts', 'pages', 'media', 'users', 'menus', 'categories', 'admin', 'api', 'preview', 'editor-canvas', 'blog'], plugin: ['registry', 'state', 'installed'] }
 
 export async function add([kind, name], root = process.cwd()) {
-  if (!RESERVED[kind] || !name) throw new Error('Usage: wn add block|content|module <name>')
+  if (!RESERVED[kind] || !name) throw new Error('Usage: wn add block|content|plugin <name>')
   if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(name)) throw new Error(`"${name}" is not a valid name. Use lowercase English with dashes, like "price-table".`)
   if (RESERVED[kind].includes(name)) throw new Error(`"${name}" is already used by the system.`)
-  const target = path.join(root, kind === 'block' ? `blocks/${name}` : kind === 'content' ? `content/${name}.ts` : `modules/${name}`)
+  const target = path.join(root, kind === 'block' ? `blocks/${name}` : kind === 'content' ? `content/${name}.ts` : `plugins/${name}`)
   if (fs.existsSync(target)) throw new Error(`${path.relative(root, target)} already exists.`)
 
   const t = textsFor(root)
   if (kind === 'content') fs.writeFileSync(target, content(name, t))
   else {
     fs.mkdirSync(target, { recursive: true })
-    for (const [file, body] of Object.entries(kind === 'block' ? block(name, t) : { 'index.ts': moduleFile(name, t) })) fs.writeFileSync(path.join(target, file), body)
+    for (const [file, body] of Object.entries(kind === 'block' ? block(name, t) : { 'index.ts': pluginFile(name, t) })) fs.writeFileSync(path.join(target, file), body)
   }
   console.log(`✔ Created ${path.relative(root, target)}`)
   sync(root)
   if (kind === 'block') console.log('\nNext: edit the fields and the component. No database change is needed for blocks.')
   if (kind === 'content') console.log('\nNext: set the names and fields, then:\n  npm run db:change -- add-' + name + '\n  npm run db:migrate')
-  if (kind === 'module') console.log('\nNext: edit the module. If it has collections or settings, run npm run db:change and npm run db:migrate.')
+  if (kind === 'plugin') console.log('\nNext: edit the plugin. If it has collections, content types or settings, run npm run db:change and npm run db:migrate.')
 }

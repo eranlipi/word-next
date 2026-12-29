@@ -1,7 +1,7 @@
 {
   "name": "@word-next/core",
   "version": "0.1.0",
-  "description": "The core of word-next: content model, WordPress-style admin, modules and CLI",
+  "description": "The core of word-next: content model, WordPress-style admin, plugins and CLI",
   "type": "module",
   "license": "MIT",
   "author": "Eran Lipshtain",

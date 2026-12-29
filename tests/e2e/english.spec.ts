@@ -68,7 +68,7 @@ test('no screen of the admin has Hebrew left in it', async () => {
   await page.request.post('/api/posts?draft=true', { headers, data: { title: 'A draft', _status: 'draft' } })
   await page.request.post('/api/globals/module-state', { headers, data: { state: { forms: true, whatsapp: true } } })
   const list = ['posts', 'pages', 'media', 'categories', 'menus', 'users', 'form-submissions'].map((c) => `/admin/collections/${c}`)
-  for (const path of ['/admin', ...list, '/admin/collections/menus/create', '/admin/collections/users/create', '/admin/collections/categories/create', '/admin/collections/posts/create', '/admin/globals/settings', '/admin/globals/appearance', '/admin/globals/module-whatsapp', '/admin/modules', '/admin/collections/pages/1/versions', '/admin/account']) {
+  for (const path of ['/admin', ...list, '/admin/collections/menus/create', '/admin/collections/users/create', '/admin/collections/categories/create', '/admin/collections/posts/create', '/admin/globals/settings', '/admin/globals/appearance', '/admin/globals/module-whatsapp', '/admin/plugins', '/admin/collections/pages/1/versions', '/admin/account']) {
     await page.goto(path)
     await expect(page.locator('h1, .wn-editor__title, .doc-header__title').first()).toBeVisible()
     expect(await hebrewOn(page), path).toEqual([])

@@ -2,7 +2,7 @@ import type { DocumentViewServerProps } from 'payload'
 import React from 'react'
 import { isEditor } from '../access'
 import type { BlockData } from '../lib/editor-types'
-import { getModuleState } from '../lib/modules'
+import { getPluginState } from '../lib/plugins'
 import { getSite } from '../lib/registry'
 import { blockSchemas, toSchema } from '../lib/schema'
 import { say } from '../lib/words'
@@ -38,8 +38,8 @@ export async function EditorView(props: DocumentViewServerProps) {
       doc={JSON.parse(JSON.stringify(rest))}
       layout={JSON.parse(JSON.stringify(layout ?? [])) as BlockData[]}
       fields={toSchema(config.fields, lang).filter((f) => !hidden.includes(f.name!))}
-      blocks={blockSchemas(site.blocks, await getModuleState(payload), lang)}
-      allLabels={Object.fromEntries(blockSchemas(site.blocks, Object.fromEntries((site.modules ?? []).map((m) => [m.slug, true])), lang).map((b) => [b.slug, b.label]))}
+      blocks={blockSchemas(site.blocks, await getPluginState(payload), lang)}
+      allLabels={Object.fromEntries(blockSchemas(site.blocks, Object.fromEntries((site.plugins ?? []).map((m) => [m.slug, true])), lang).map((b) => [b.slug, b.label]))}
       published={published}
       liveURL={published && live?.slug ? pathOf(config.slug, live.slug, site) : null}
       pathPrefix={pathOf(config.slug, '', site)}

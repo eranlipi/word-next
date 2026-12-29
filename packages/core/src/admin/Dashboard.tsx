@@ -1,6 +1,7 @@
 import type { ServerProps } from 'payload'
 import Link from 'next/link'
 import React from 'react'
+import { getPluginState, liveContent } from '../lib/plugins'
 import { getSite } from '../lib/registry'
 import { all, say, shortDate, words } from '../lib/words'
 import { QuickDraft } from './QuickDraft'
@@ -10,7 +11,7 @@ export async function Dashboard({ payload, user, i18n }: ServerProps) {
   if (!user) return null
   const _ = words(i18n.language)
   const site = getSite()
-  const types = [{ slug: 'posts', plural: _('Posts') }, { slug: 'pages', plural: _('Pages') }, ...(site.content ?? []).map((c) => ({ slug: c.slug, plural: say(c.plural, i18n.language) }))]
+  const types = [{ slug: 'posts', plural: _('Posts') }, { slug: 'pages', plural: _('Pages') }, ...liveContent(site, await getPluginState(payload)).map((c) => ({ slug: c.slug, plural: say(c.plural, i18n.language) }))]
   const base = { user, overrideAccess: false } as const
   const counts = await Promise.all(types.map(async (t) => ({ ...t, n: (await payload.count({ collection: t.slug as never, ...base })).totalDocs })))
   const files = (await payload.count({ collection: 'media' as never, ...base })).totalDocs

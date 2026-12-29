@@ -1,6 +1,6 @@
 # word-next
 
-A content system for Next.js sites built with Claude Code. Editors get a familiar, WordPress-style admin in English or Hebrew. Developers get blocks, a theme and modules as plain code.
+A content system for Next.js sites built with Claude Code. Editors get a familiar, WordPress-style admin in English or Hebrew. Developers get blocks, a theme and plugins as plain code.
 
 [עברית](README.he.md)
 
@@ -21,7 +21,7 @@ Sites built with AI tools usually keep their text inside the code, so every smal
 - **Shared values:** write `{{price}}` in any text and change it once in Settings.
 - **English and Hebrew:** the admin opens in the site's language, and each person can switch it. Right-to-left is built in.
 - **Roles:** managers, editors who publish, and authors who only write drafts.
-- **Modules:** features that can be switched on and off. A contact form and a WhatsApp button are included.
+- **Plugins:** install, turn on and off, update and remove. A contact form and a WhatsApp button are included, and [anyone can make, share and sell more](packages/core/docs/plugins.md).
 - **Made for Claude Code:** `CLAUDE.md`, short guides, generators and a check for hard-coded text.
 - **One site, one install:** each site has its own code, database and users.
 
@@ -57,13 +57,14 @@ Claude Code reads `CLAUDE.md`, runs `npx wn add block price-table`, and writes t
 | --- | --- |
 | `npx wn add block <name>` | A new page section. No database change |
 | `npx wn add content <name>` | A new content type with its own address, such as `/projects` |
-| `npx wn add module <name>` | A feature that can be switched on and off |
+| `npx wn plugin add <package>` | Installs a plugin from npm, GitHub or a file |
+| `npx wn add plugin <name>` | Starts a plugin of your own |
 | `npm run check` | Finds visitor-facing text written in the code |
-| `npm run db:change -- <name>` | Writes a migration after a change to content types, modules or settings |
+| `npm run db:change -- <name>` | Writes a migration after a change to content types, plugins or settings |
 
 ## Guides
 
-[Blocks](packages/core/docs/blocks.md) · [Theme](packages/core/docs/theme.md) · [Content types](packages/core/docs/content.md) · [Modules](packages/core/docs/modules.md) · [Templates](packages/core/docs/templates.md) · [Production](packages/core/docs/deploy.md)
+[Blocks](packages/core/docs/blocks.md) · [Theme](packages/core/docs/theme.md) · [Content types](packages/core/docs/content.md) · [Plugins](packages/core/docs/plugins.md) · [Templates](packages/core/docs/templates.md) · [Production](packages/core/docs/deploy.md)
 
 ## Not included yet
 

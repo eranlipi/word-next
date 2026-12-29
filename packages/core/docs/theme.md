@@ -37,6 +37,8 @@ The language and time zone are set in `site.locale.ts`, and the direction follow
 | `/blog`, `/blog/page/2`, `/blog/category/x`, `/projects` | `Archive` |
 | `/blog/my-post`, `/projects/x` | `Post` |
 
+A plugin may bring its own pages for its content type, such as `/events`.
+
 ## Data in header, footer and templates
 
 These are server components, so they can read directly:

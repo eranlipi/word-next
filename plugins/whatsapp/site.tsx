@@ -1,4 +1,4 @@
-import { getModuleSettings } from '@word-next/core/site'
+import { getPluginSettings } from '@word-next/core/site'
 import React from 'react'
 import { lang } from '@/site.locale'
 import { strings } from '@/theme/strings'
@@ -11,7 +11,7 @@ export const toInternational = (phone: string) => {
 }
 
 export default async function WhatsappButton() {
-  const settings = await getModuleSettings('whatsapp')
+  const settings = await getPluginSettings('whatsapp')
   const phone = toInternational(String(settings?.phone ?? ''))
   if (phone.length < 8) return null
   const text = settings?.text ? `?text=${encodeURIComponent(String(settings.text))}` : ''
