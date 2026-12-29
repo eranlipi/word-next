@@ -39,5 +39,11 @@ Back up two things every day: the database (`pg_dump`) and the uploads. Restore 
 
 ## Updating word-next
 
-Copy the new `packages/core`, then run `npm install`, `npm run generate`, `npm run db:change -- update-core`, and all the checks. Try it on one site first.
+```bash
+npm install @word-next/core@latest
+npm run generate
+npm run db:change -- update-core   # only if the update changed the database
+```
+
+Then run all the checks. Try it on one site first. Your blocks, theme and modules are your own files, so an update never touches them.
 All `payload` and `@payloadcms/*` packages must have the same version.

@@ -1,0 +1,20 @@
+{
+  "name": "create-word-next",
+  "version": "0.1.0",
+  "description": "Start a Next.js site with a WordPress-style admin: npm create word-next@latest",
+  "type": "module",
+  "license": "MIT",
+  "author": "Eran Lipshtain",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eranlipi/word-next.git",
+    "directory": "packages/create-word-next"
+  },
+  "homepage": "https://github.com/eranlipi/word-next#readme",
+  "keywords": ["cms", "nextjs", "next.js", "create", "starter", "wordpress-alternative", "claude-code", "block-editor"],
+  "engines": { "node": ">=22.23.5" },
+  "bin": { "create-word-next": "./index.mjs" },
+  "files": ["index.mjs", "template"],
+  "scripts": { "prepack": "node build-template.mjs" },
+  "publishConfig": { "access": "public" }
+}

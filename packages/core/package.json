@@ -4,6 +4,36 @@
   "description": "The core of word-next: content model, WordPress-style admin, modules and CLI",
   "type": "module",
   "license": "MIT",
+  "author": "Eran Lipshtain",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eranlipi/word-next.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/eranlipi/word-next#readme",
+  "keywords": [
+    "cms",
+    "nextjs",
+    "next.js",
+    "payload",
+    "wordpress-alternative",
+    "block-editor",
+    "claude-code",
+    "ai-agents",
+    "rtl",
+    "hebrew"
+  ],
+  "engines": {
+    "node": ">=22.23.5"
+  },
+  "files": [
+    "src",
+    "cli",
+    "docs"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "bin": {
     "wn": "./cli/wn.mjs"
   },

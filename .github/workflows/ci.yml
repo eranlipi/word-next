@@ -5,6 +5,16 @@ on:
 permissions: { contents: read }
 
 jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Create and build a site from the npm packages
+        run: bash scripts/test-package.sh
+
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 20

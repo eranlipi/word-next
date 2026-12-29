@@ -1,8 +1,7 @@
 FROM node:22-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
-COPY packages/core/package.json packages/core/package.json
-COPY packages/core/cli packages/core/cli
+COPY packages packages
 RUN npm ci
 COPY . .
 RUN npm run build

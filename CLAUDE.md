@@ -12,17 +12,17 @@ Fixed interface words ("menu", "send") go in `theme/strings.ts`. `npm run check`
 
 | Folder | What | Guide |
 | --- | --- | --- |
-| `blocks/<name>/` | Page sections: `fields.ts` + `index.tsx`, optional `data.ts` | `packages/core/docs/blocks.md` |
-| `theme/` | Design: tokens, header, footer, page templates | `packages/core/docs/theme.md` |
-| `content/<name>.ts` | Extra content types, such as projects | `packages/core/docs/content.md` |
-| `modules/<name>/` | Features that can be switched on and off | `packages/core/docs/modules.md` |
-| `migrations/` | Database changes. Generated, never edited by hand | `packages/core/docs/deploy.md` |
+| `blocks/<name>/` | Page sections: `fields.ts` + `index.tsx`, optional `data.ts` | `node_modules/@word-next/core/docs/blocks.md` |
+| `theme/` | Design: tokens, header, footer, page templates | `node_modules/@word-next/core/docs/theme.md` |
+| `content/<name>.ts` | Extra content types, such as projects | `node_modules/@word-next/core/docs/content.md` |
+| `modules/<name>/` | Features that can be switched on and off | `node_modules/@word-next/core/docs/modules.md` |
+| `migrations/` | Database changes. Generated, never edited by hand | `node_modules/@word-next/core/docs/deploy.md` |
 
 Start new pieces with the generator: `npx wn add block|content|module <name>`.
 
 ## Do not
 
-- Do not edit `packages/core`. It is shared by all sites; change it in the word-next repository.
+- Do not edit `@word-next/core` inside `node_modules`. It is shared by all sites and an update overwrites it. Change it in the word-next repository.
 - Do not edit `*registry*` files, `payload-types.ts` or `importMap.js`. `npm run generate` writes them.
 - Do not run migrations or scripts against the live database, and do not put secrets in the code.
 - Do not rename or remove a field that has content without a plan for that content. Ask first.
