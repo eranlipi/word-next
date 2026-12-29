@@ -11,3 +11,4 @@ next-env.d.ts
 .DS_Store
 packages/create-word-next/template
 packages/create-word-next/templates
+packages/create-word-next/lib

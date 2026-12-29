@@ -12,6 +12,7 @@ jobs:
         include:
           - { template: starter, tests: english }
           - { template: services, tests: services }
+          - { template: clinic, tests: clinic }
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:

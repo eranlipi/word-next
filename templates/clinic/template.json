@@ -1,0 +1,6 @@
+{
+  "name": "clinic",
+  "description": "Clinic or therapist: ask for an appointment in one sentence, treatments, team, hours and arrival",
+  "languages": ["en", "he"],
+  "author": "word-next"
+}

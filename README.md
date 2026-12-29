@@ -41,7 +41,7 @@ npm run seed      # optional: sample pages to replace
 npm run dev
 ```
 
-`create-word-next` also offers designs to start from. The first is `services`, for a local service business: see [templates](templates/README.md).
+`create-word-next` also offers designs to start from. `services` is for a local service business and `clinic` is for a clinic or therapist. You can also [make, share and sell your own](packages/core/docs/templates.md).
 
 Open http://localhost:3000/admin and create the first user.
 
@@ -63,7 +63,7 @@ Claude Code reads `CLAUDE.md`, runs `npx wn add block price-table`, and writes t
 
 ## Guides
 
-[Blocks](packages/core/docs/blocks.md) · [Theme](packages/core/docs/theme.md) · [Content types](packages/core/docs/content.md) · [Modules](packages/core/docs/modules.md) · [Production](packages/core/docs/deploy.md)
+[Blocks](packages/core/docs/blocks.md) · [Theme](packages/core/docs/theme.md) · [Content types](packages/core/docs/content.md) · [Modules](packages/core/docs/modules.md) · [Templates](packages/core/docs/templates.md) · [Production](packages/core/docs/deploy.md)
 
 ## Not included yet
 

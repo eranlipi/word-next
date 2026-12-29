@@ -13,6 +13,6 @@ You need Node.js 22.23.5 or later, and Docker or your own Postgres database.
 
 The site and its admin are in English. Add `-- --lang he` for Hebrew, right to left.
 
-Add `-- --template services` to start from the design for a local service business instead of the plain one.
+Add `-- --template services` (a local service business) or `-- --template clinic` to start from a design. An npm package, `github:user/repo` or a folder works too: [make your own](https://github.com/eranlipi/word-next/blob/master/packages/core/docs/templates.md).
 
 Add `-- --skip-install` to create the files without installing.

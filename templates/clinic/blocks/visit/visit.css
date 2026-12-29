@@ -1,0 +1,9 @@
+.visit { display: grid; gap: 1.5rem 4rem; }
+.visit h2 { margin: 0; }
+.visit table { width: 100%; border-collapse: collapse; align-self: start; font-variant-numeric: tabular-nums; }
+.visit :is(th, td) { padding: .7rem 0; border-bottom: 1px solid var(--color-line); text-align: start; font-weight: 400; }
+.visit th { font-weight: 600; }
+.visit td { text-align: end; }
+.visit p { margin: 0 0 .8rem; white-space: pre-line; }
+.visit .visit-address { font-size: 1.25rem; font-weight: 600; }
+@media (min-width: 900px) { .visit { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); } .visit > div, .visit > table { grid-column: 2; } .visit h2 { grid-row: 1 / span 2; } }

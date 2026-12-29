@@ -4,19 +4,22 @@ import fs from 'node:fs'
 import path from 'node:path'
 import readline from 'node:readline/promises'
 import { fileURLToPath } from 'node:url'
+import { fetchTemplate, isOutside } from './fetch.mjs'
+import { sync } from './lib/sync.mjs'
+import { applyTemplate, readTemplate } from './lib/template-rules.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const template = path.join(here, 'template')
 const designs = path.join(here, 'templates')
 const templates = [
   { name: 'starter', description: 'A plain start, to design from scratch' },
-  ...(fs.existsSync(designs) ? fs.readdirSync(designs).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(fs.readFileSync(path.join(designs, f), 'utf8'))) : []),
+  ...(fs.existsSync(designs) ? fs.readdirSync(designs).map((f) => JSON.parse(fs.readFileSync(path.join(designs, f, 'template.json'), 'utf8'))) : []),
 ]
 const args = process.argv.slice(2)
 const run = (cmd, list, cwd, stdio = 'inherit') => spawnSync(cmd, list, { cwd, stdio, shell: process.platform === 'win32' }).status === 0
 
 async function main() {
-  if (args.includes('--help') || args.includes('-h')) return console.log('npm create word-next@latest <folder>\n\n  --lang en|he     Language of the site and its admin (default: en)\n  --template NAME  The design to start from (default: starter)\n  --skip-install   Create the files without installing packages\n\nTemplates:\n' + templates.map((t) => `  ${t.name.padEnd(10)} ${t.description}`).join('\n'))
+  if (args.includes('--help') || args.includes('-h')) return console.log('npm create word-next@latest <folder>\n\n  --lang en|he     Language of the site and its admin (default: en)\n  --template NAME  The design to start from (default: starter). Also takes an npm package,\n                   a GitHub repository (github:user/repo) or a folder (./my-template)\n  --skip-install   Create the files without installing packages\n\nTemplates:\n' + templates.map((t) => `  ${t.name.padEnd(10)} ${t.description}`).join('\n'))
   // Takes "--name value" or "--name=value" out of the arguments.
   const option = (flag) => {
     const at = args.findIndex((a) => a === flag || a.startsWith(`${flag}=`))
@@ -38,7 +41,8 @@ async function main() {
   lang ??= 'en'
   if (!['en', 'he'].includes(lang)) throw new Error(`"${lang}" is not available. Choose en or he.`)
   design ??= 'starter'
-  if (!templates.some((t) => t.name === design)) throw new Error(`There is no template "${design}". Choose ${templates.map((t) => t.name).join(' or ')}.`)
+  const outside = isOutside(design)
+  if (!outside && !templates.some((t) => t.name === design)) throw new Error(`There is no template "${design}". Choose ${templates.map((t) => t.name).join(', ')}, or give an npm package, github:user/repo or a folder.`)
   if (!target) throw new Error('Give a folder name: npm create word-next@latest my-site')
 
   const dir = path.resolve(target)
@@ -46,8 +50,14 @@ async function main() {
   if (!/^[a-z0-9][a-z0-9._-]*$/.test(name)) throw new Error(`"${name}" cannot be a project name. Use lowercase English letters, digits and dashes.`)
   if (fs.existsSync(dir) && fs.readdirSync(dir).some((f) => f !== '.git')) throw new Error(`${dir} is not empty. Choose a new folder.`)
 
+  // Read and check the template before anything is written.
+  const source = design === 'starter' ? null : outside ? fetchTemplate(design) : path.join(designs, design)
+  const found = source && readTemplate(source)
+  if (found?.problems.length) throw new Error(`The template "${design}" cannot be used:\n${found.problems.map((p) => `  ${p}`).join('\n')}`)
+  if (found && !found.info.languages.includes(lang)) throw new Error(`The template "${design}" has no content in "${lang}". It has: ${found.info.languages.join(', ')}.`)
+
   fs.cpSync(template, dir, { recursive: true })
-  if (design !== 'starter') fs.cpSync(path.join(designs, design), dir, { recursive: true })
+  if (found) applyTemplate(source, dir, found.files, sync)
   fs.renameSync(path.join(dir, '_gitignore'), path.join(dir, '.gitignore'))
   const pkgFile = path.join(dir, 'package.json')
   fs.writeFileSync(pkgFile, JSON.stringify({ ...JSON.parse(fs.readFileSync(pkgFile, 'utf8')), name, version: '0.1.0' }, null, 2) + '\n')
@@ -57,6 +67,7 @@ async function main() {
   const readme = path.join(dir, 'README.md')
   fs.writeFileSync(readme, fs.readFileSync(readme, 'utf8').replace('__NAME__', name))
   console.log(`✔ Created ${name}`)
+  if (outside) console.log(`! "${design}" was not made or reviewed by word-next. Its code runs on your computer and on your site, so use it only if you trust its author.`)
 
   const skip = args.includes('--skip-install')
   if (!skip && !run('npm', ['install'], dir)) throw new Error(`The files are ready in ${dir}, but installing failed. Run "npm install" there.`)

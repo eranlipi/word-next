@@ -1,0 +1,5 @@
+.team { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 2.5rem 3.5rem; list-style: none; margin: 1.5rem 0 0; padding: 0; }
+.team img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 999px 999px var(--radius) var(--radius); margin-bottom: 1.25rem; }
+.team h3 { margin-bottom: .1em; font-size: 1.35rem; }
+.team p { margin: 0; }
+.team .team-role { margin-bottom: .6rem; color: var(--color-link); font-weight: 600; }

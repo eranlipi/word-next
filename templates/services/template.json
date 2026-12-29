@@ -1,1 +1,9 @@
-{ "name": "services", "description": "Local service business: the phone number first, problems and prices, areas" }
+{
+  "name": "services",
+  "description": "Local service business: the phone number first, problems and prices, areas",
+  "languages": [
+    "en",
+    "he"
+  ],
+  "author": "word-next"
+}

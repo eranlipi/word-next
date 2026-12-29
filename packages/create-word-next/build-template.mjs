@@ -1,10 +1,9 @@
 // Runs before packing. The template is the example site at the root of this repository, without what only the repository needs.
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
-import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { sync } from '../core/cli/sync.mjs'
+import { checkTemplate } from '../core/cli/template.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const root = path.resolve(here, '../..')
@@ -56,31 +55,13 @@ Fill in \`context.md\` before building with Claude Code. The guides are in \`nod
 `)
 console.log(`Template ready: ${files.length + 1} files, @word-next/core ^${version}`)
 
-// Every other template is kept as the files in which it differs from the first one.
+// The other templates travel as they are, and are laid over the first one when a site is created.
 const designs = path.join(here, 'templates')
 fs.rmSync(designs, { recursive: true, force: true })
-const list = (dir) => fs.readdirSync(dir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => path.relative(dir, path.join(e.parentPath, e.name)))
 for (const { name } of fs.readdirSync(path.join(root, 'templates'), { withFileTypes: true }).filter((e) => e.isDirectory())) {
-  const source = path.join(root, 'templates', name)
-  const full = fs.mkdtempSync(path.join(os.tmpdir(), 'wn-template-'))
-  fs.cpSync(out, full, { recursive: true })
-  const read = (dir, file) => (fs.existsSync(path.join(dir, file)) ? fs.readFileSync(path.join(dir, file), 'utf8') : '')
-  for (const file of list(source)) {
-    if (/theme\.(ap|pre)pend\.css$|^(package|template)\.json$/.test(file)) continue
-    fs.mkdirSync(path.dirname(path.join(full, file)), { recursive: true })
-    fs.copyFileSync(path.join(source, file), path.join(full, file))
-  }
-  fs.writeFileSync(path.join(full, 'theme/theme.css'), read(source, 'theme/theme.prepend.css') + read(full, 'theme/theme.css') + read(source, 'theme/theme.append.css'))
-  const pkg = JSON.parse(read(full, 'package.json'))
-  pkg.dependencies = Object.fromEntries(Object.entries({ ...pkg.dependencies, ...JSON.parse(read(source, 'package.json') || '{}').dependencies }).sort(([a], [b]) => a.localeCompare(b)))
-  fs.writeFileSync(path.join(full, 'package.json'), JSON.stringify(pkg, null, 2) + '\n')
-  sync(full, () => {})
-  const changed = list(full).filter((f) => read(out, f) !== read(full, f))
-  for (const file of changed) {
-    fs.mkdirSync(path.dirname(path.join(designs, name, file)), { recursive: true })
-    fs.copyFileSync(path.join(full, file), path.join(designs, name, file))
-  }
-  fs.copyFileSync(path.join(source, 'template.json'), path.join(designs, `${name}.json`))
-  fs.rmSync(full, { recursive: true })
-  console.log(`  ${name}: ${changed.length} files of its own`)
+  if (!checkTemplate(path.join(root, 'templates', name))) throw new Error(`templates/${name} is not valid`)
+  fs.cpSync(path.join(root, 'templates', name), path.join(designs, name), { recursive: true })
 }
+// The creation tool runs before the core is installed, so it carries the two files it needs.
+fs.mkdirSync(path.join(here, 'lib'), { recursive: true })
+for (const file of ['sync.mjs', 'template-rules.mjs']) fs.copyFileSync(path.join(here, '../core/cli', file), path.join(here, 'lib', file))

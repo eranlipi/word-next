@@ -1,0 +1,4 @@
+.treatments { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 2.75rem 5rem; list-style: none; margin: 1.5rem 0 0; padding: 0; }
+.treatments h3 { margin-bottom: .35em; font-family: var(--font-display); font-weight: 500; font-size: 1.75rem; color: var(--color-link); }
+.treatments p { margin: 0; max-width: 34rem; }
+.treatments .treatments-length { margin-top: .5rem; font-weight: 600; }

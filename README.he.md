@@ -45,7 +45,7 @@ npm run dev
 
 ממלאים את `context.md` יחד עם הלקוח, ואז מבקשים במילים פשוטות: "תוסיף בלוק מחירון עם כותרת ושורות של שירות ומחיר". קלוד קוד קורא את `CLAUDE.md`, יוצר את הבלוק, והוא מופיע בעורך.
 
-המדריכים המלאים, באנגלית: [בלוקים](packages/core/docs/blocks.md), [ערכת עיצוב](packages/core/docs/theme.md), [סוגי תוכן](packages/core/docs/content.md), [מודולים](packages/core/docs/modules.md), [העלאה לאוויר](packages/core/docs/deploy.md).
+המדריכים המלאים, באנגלית: [בלוקים](packages/core/docs/blocks.md), [ערכת עיצוב](packages/core/docs/theme.md), [סוגי תוכן](packages/core/docs/content.md), [מודולים](packages/core/docs/modules.md), [תבניות: ליצור, לשתף ולמכור](packages/core/docs/templates.md), [העלאה לאוויר](packages/core/docs/deploy.md).
 
 ## מה עוד אין
 
