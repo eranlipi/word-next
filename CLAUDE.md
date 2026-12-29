@@ -16,7 +16,7 @@ Fixed interface words ("menu", "send") go in `theme/strings.ts`. `npm run check`
 | `theme/` | Design: tokens, header, footer, page templates | `node_modules/@word-next/core/docs/theme.md` |
 | `content/<name>.ts` | Extra content types, such as projects | `node_modules/@word-next/core/docs/content.md` |
 | `plugins/<name>/` | Features that can be switched on and off | `node_modules/@word-next/core/docs/plugins.md` |
-| `migrations/` | Database changes. Generated, never edited by hand | `node_modules/@word-next/core/docs/deploy.md` |
+| `migrations/` | Database changes, a folder for each kind of database. Generated, never edited by hand | `node_modules/@word-next/core/docs/database.md` |
 
 Start new pieces with the generator: `npx wn add block|content|plugin <name>`.
 
@@ -27,6 +27,7 @@ The site's language is in `site.locale.ts`. Write labels, sample text and `theme
 - Do not edit `@word-next/core` inside `node_modules`. It is shared by all sites and an update overwrites it. Change it in the word-next repository.
 - Do not edit plugins listed in `plugins/installed.json` unless asked: an update replaces them. Their code comes from other people, so review it before the first use.
 - Do not edit `*registry*` files, `payload-types.ts` or `importMap.js`. `npm run generate` writes them.
+- Do not delete, move or commit `data/` and `media/`: they are the site's content.
 - Do not run migrations or scripts against the live database, and do not put secrets in the code.
 - Do not rename or remove a field that has content without a plan for that content. Ask first.
 - Do not use `dangerouslySetInnerHTML`. Rich text goes through `<RichText>`, links through `safeHref()`.

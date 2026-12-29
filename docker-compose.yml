@@ -1,3 +1,4 @@
+# Only for sites that use Postgres. The default database is a file and does not need Docker.
 services:
   db:
     image: postgres:17-alpine

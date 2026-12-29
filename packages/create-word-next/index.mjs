@@ -73,7 +73,7 @@ async function main() {
   if (!skip && !run('npm', ['install'], dir)) throw new Error(`The files are ready in ${dir}, but installing failed. Run "npm install" there.`)
   if (!fs.existsSync(path.join(dir, '.git'))) run('git', ['init', '-q'], dir, 'ignore')
 
-  console.log(`\nNext:\n\n  cd ${path.relative(process.cwd(), dir) || '.'}\n${skip ? '  npm install\n' : ''}  npm run setup     settings, database and tables (needs Docker, or DATABASE_URL in .env)\n  npm run seed      sample pages to replace\n  npm run dev       then open http://localhost:3000/admin\n`)
+  console.log(`\nNext:\n\n  cd ${path.relative(process.cwd(), dir) || '.'}\n${skip ? '  npm install\n' : ''}  npm run setup     settings and database\n  npm run seed      sample pages to replace\n  npm run dev       then open http://localhost:3000/admin\n`)
 }
 
 main().catch((err) => {

@@ -9,7 +9,7 @@ npm run setup   # settings, database and tables
 npm run dev
 ```
 
-You need Node.js 22.23.5 or later, and Docker or your own Postgres database.
+You need Node.js 22.23.5 or later. The database is one file next to the site, and Postgres is an option.
 
 The site and its admin are in English. Add `-- --lang he` for Hebrew, right to left.
 

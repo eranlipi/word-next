@@ -25,18 +25,18 @@ Sites built with AI tools usually keep their text inside the code, so every smal
 - **Made for Claude Code:** `CLAUDE.md`, short guides, generators and a check for hard-coded text.
 - **One site, one install:** each site has its own code, database and users.
 
-Built on [Next.js](https://nextjs.org) 16 and [Payload](https://payloadcms.com) 3, with Postgres.
+Built on [Next.js](https://nextjs.org) 16 and [Payload](https://payloadcms.com) 3, with SQLite by default and Postgres when you want it.
 
 ## Start a site
 
-You need Node.js 22.23.5 or later, and Docker or your own Postgres database.
+You need Node.js 22.23.5 or later. The database is one file next to the site, so there is nothing else to install.
 
 ```bash
 npx degit eranlipi/word-next my-site
 cd my-site
 npm install
 # The example is in Hebrew. For an English site, set lang to 'en' in site.locale.ts
-npm run setup     # writes .env, starts the database, creates the tables
+npm run setup     # writes .env and creates the database
 npm run seed      # optional: sample pages to replace
 npm run dev
 ```
@@ -60,14 +60,16 @@ Claude Code reads `CLAUDE.md`, runs `npx wn add block price-table`, and writes t
 | `npx wn plugin add <package>` | Installs a plugin from npm, GitHub or a file |
 | `npx wn add plugin <name>` | Starts a plugin of your own |
 | `npm run check` | Finds visitor-facing text written in the code |
+| `npm run backup` | Copies the database and the uploads, while the site is running |
 | `npm run db:change -- <name>` | Writes a migration after a change to content types, plugins or settings |
 
 ## Guides
 
-[Blocks](packages/core/docs/blocks.md) · [Theme](packages/core/docs/theme.md) · [Content types](packages/core/docs/content.md) · [Plugins](packages/core/docs/plugins.md) · [Templates](packages/core/docs/templates.md) · [Production](packages/core/docs/deploy.md)
+[Blocks](packages/core/docs/blocks.md) · [Theme](packages/core/docs/theme.md) · [Content types](packages/core/docs/content.md) · [Plugins](packages/core/docs/plugins.md) · [Database](packages/core/docs/database.md) · [Templates](packages/core/docs/templates.md) · [Production](packages/core/docs/deploy.md)
 
 ## Not included yet
 
+- MySQL, and moving a filled site from SQLite to Postgres
 - Importing an existing site, or content from WordPress
 - Scheduled publishing, one site in several languages, online payments
 - Two-step sign-in
@@ -80,7 +82,8 @@ Claude Code reads `CLAUDE.md`, runs `npx wn add block price-table`, and writes t
 `npm test` runs the unit tests. The browser tests need an **empty** database and a running site:
 
 ```bash
-DATABASE_URL=postgres://.../my_test_db scripts/reset-test-db.sh
+export DATABASE_URL=file:/tmp/test.db   # or postgres://.../my_test_db
+scripts/reset-test-db.sh
 npm run build && npm start &
 npm run test:e2e
 ```

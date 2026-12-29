@@ -1,11 +1,11 @@
 import path from 'node:path'
-import { postgresAdapter } from '@payloadcms/db-postgres'
 import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 import { s3Storage } from '@payloadcms/storage-s3'
 import { en } from '@payloadcms/translations/languages/en'
 import { he } from '@payloadcms/translations/languages/he'
 import { buildConfig } from 'payload'
 import sharp from 'sharp'
+import { connectDatabase } from './database'
 import { customCollection, pagesCollection, postsCollection } from './collections/content'
 import { categories, media, menus, users } from './collections/system'
 import type { SiteDefinition } from './define'
@@ -23,7 +23,7 @@ const need = (name: string): string => {
 }
 
 /** Builds the Payload config for one site. */
-export function createConfig(definition: SiteDefinition, root: string) {
+export async function createConfig(definition: SiteDefinition, root: string) {
   const { lang } = definition
   const plugins = definition.plugins ?? []
   const site: SiteDefinition = {
@@ -50,14 +50,7 @@ export function createConfig(definition: SiteDefinition, root: string) {
     telemetry: false,
     graphQL: { disable: true },
     endpoints: pluginEndpoints(plugins),
-    db: postgresAdapter({
-      pool: { connectionString: need('DATABASE_URL') },
-      migrationDir: path.resolve(root, 'migrations'),
-      // Schema changes always go through migration files, in development too.
-      push: false,
-      // Blocks live in a JSON column, so a new block needs no migration.
-      blocksAsJSON: true,
-    }),
+    db: await connectDatabase(root, site.database),
     sharp,
     i18n: { fallbackLanguage: lang in LANGUAGES ? (lang as keyof typeof LANGUAGES) : 'en', supportedLanguages: { en, he } },
     // Editors have no use for the raw API tab.

@@ -7,7 +7,7 @@ packs=$(mktemp -d)
 (cd "$root" && npm pack -w word-next-plugin-events --pack-destination "$packs" >/dev/null)
 cd "$site"
 npx wn plugin add "$(ls "$packs"/*.tgz)"
-ls migrations | grep plugin_events
+ls migrations/* | grep plugin_events
 npm run db:migrate
 npx wn plugin list
 npm run check

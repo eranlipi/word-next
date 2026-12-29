@@ -10,10 +10,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { template: starter, tests: english }
-          - { template: starter, tests: events, plugin: true }
-          - { template: services, tests: services }
-          - { template: clinic, tests: clinic }
+          - { template: starter, tests: english, db: sqlite }
+          - { template: starter, tests: events, plugin: true, db: sqlite }
+          - { template: services, tests: services, db: sqlite }
+          - { template: clinic, tests: clinic, db: postgres }
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
@@ -23,7 +23,8 @@ jobs:
         ports: ['5432:5432']
         options: --health-cmd "pg_isready -U wordnext" --health-interval 2s --health-retries 30
     env:
-      DATABASE_URL: postgres://wordnext:wordnext@localhost:5432/wordnext_test
+      # Empty: the site uses its own default, a SQLite file.
+      DATABASE_URL: ${{ matrix.db == 'postgres' && 'postgres://wordnext:wordnext@localhost:5432/wordnext_test' || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -44,6 +45,10 @@ jobs:
         with: { name: "${{ matrix.tests }}-results", path: test-results, if-no-files-found: ignore }
 
   test:
+    strategy:
+      fail-fast: false
+      matrix:
+        db: [sqlite, postgres]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     services:
@@ -53,7 +58,7 @@ jobs:
         ports: ['5432:5432']
         options: --health-cmd "pg_isready -U wordnext" --health-interval 2s --health-retries 30
     env:
-      DATABASE_URL: postgres://wordnext:wordnext@localhost:5432/wordnext_test
+      DATABASE_URL: ${{ matrix.db == 'postgres' && 'postgres://wordnext:wordnext@localhost:5432/wordnext_test' || 'file:./data/test.db' }}
       PAYLOAD_SECRET: only-for-ci-not-a-real-secret
       SITE_URL: http://localhost:3000
     steps:
@@ -63,6 +68,7 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm test
+      - run: bash scripts/check-migrations.sh
       - run: npm run build
       - run: npm run db:migrate
       - run: npx playwright install --with-deps chromium
@@ -75,4 +81,4 @@ jobs:
         run: cat test-results/*/error-context.md || true
       - uses: actions/upload-artifact@v4
         if: failure()
-        with: { name: test-results, path: test-results, if-no-files-found: ignore }
+        with: { name: "test-results-${{ matrix.db }}", path: test-results, if-no-files-found: ignore }

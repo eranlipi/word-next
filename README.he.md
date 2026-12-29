@@ -24,7 +24,7 @@
 
 ## התחלה
 
-צריך Node.js 22.23.5 ומעלה, ו-Docker או מסד Postgres משלך.
+צריך Node.js 22.23.5 ומעלה. מסד הנתונים הוא קובץ אחד ליד האתר (SQLite), ואין מה להתקין. אפשר לחבר גם Postgres: [המדריך](packages/core/docs/database.md).
 
 <div dir="ltr">
 
@@ -35,6 +35,7 @@ npm install
 npm run setup
 npm run seed      # לא חובה: עמודים לדוגמה
 npm run dev
+npm run backup    # מעתיק את המסד ואת המדיה
 ```
 
 </div>

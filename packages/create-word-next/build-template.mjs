@@ -8,7 +8,7 @@ import { readTemplate } from '../core/cli/template-rules.mjs'
 const here = path.dirname(fileURLToPath(import.meta.url))
 const root = path.resolve(here, '../..')
 const out = path.join(here, 'template')
-const SKIP = /^(packages|templates|tests|docs|\.github)\/|^(README(\.he)?\.md|LICENSE|package-lock\.json|playwright\.config\.ts|scripts\/(reset-test-db|test-package|test-plugin)\.sh)$/
+const SKIP = /^(packages|templates|tests|docs|\.github)\/|^(README(\.he)?\.md|LICENSE|package-lock\.json|playwright\.config\.ts|scripts\/(reset-test-db|check-migrations|test-package|test-plugin)\.sh)$/
 
 fs.rmSync(out, { recursive: true, force: true })
 const files = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' }).split('\0').filter((f) => f && !SKIP.test(f))
@@ -47,9 +47,10 @@ fs.writeFileSync(path.join(out, 'README.md'), `# __NAME__
 A site built with [word-next](https://github.com/eranlipi/word-next).
 
 \`\`\`bash
-npm run setup     # first time: settings, database and tables
+npm run setup     # first time: settings and database
 npm run seed      # optional: sample pages to replace
 npm run dev       # http://localhost:3000, admin at /admin
+npm run backup    # copies the database and the uploads to backups/
 \`\`\`
 
 Fill in \`context.md\` before building with Claude Code. The guides are in \`node_modules/@word-next/core/docs\`.

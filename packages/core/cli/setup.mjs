@@ -16,10 +16,10 @@ export async function setup(root = process.cwd()) {
   }
   sync(root)
   const url = process.env.DATABASE_URL || fs.readFileSync(env, 'utf8').match(/^DATABASE_URL=(.*)$/m)?.[1] || ''
-  // The bundled database is only for the default local address; any other address is the site's own.
+  // The Postgres in docker-compose.yml is only for this address; any other address is the site's own.
   if (url.includes('@localhost:5433/')) {
-    console.log('Starting the local database with Docker…')
-    if (!run('docker', ['compose', 'up', '-d', '--wait', 'db'])) throw new Error('Docker could not start the database. Install Docker, or put your own Postgres address in DATABASE_URL in .env, and run this again.')
+    console.log('Starting Postgres with Docker…')
+    if (!run('docker', ['compose', 'up', '-d', '--wait', 'db'])) throw new Error('Docker could not start Postgres. Install Docker, put another address in DATABASE_URL in .env, or use file:./data/site.db, which needs nothing. Then run this again.')
   }
   if (!run('npx', ['payload', 'migrate'])) throw new Error('Creating the tables failed. Check DATABASE_URL in .env.')
   console.log('\n✔ Ready. Run "npm run dev", then open http://localhost:3000/admin and create the first user.')

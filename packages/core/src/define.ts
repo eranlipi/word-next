@@ -1,4 +1,5 @@
 import type { Block, CollectionConfig, Endpoint, Field, Payload } from 'payload'
+import type { DatabaseFactory } from './database'
 import type { EventHandlers } from './events'
 import type { Text } from './lib/words'
 
@@ -85,6 +86,8 @@ export type SiteDefinition = {
   blocks: Block[]
   content?: ContentDefinition[]
   plugins?: PluginDefinition[]
+  /** Connects a database other than the built-in ones. Left out, DATABASE_URL decides. See docs/database.md. */
+  database?: DatabaseFactory
 }
 
 export const defineSite = (def: SiteDefinition): SiteDefinition => def

@@ -24,6 +24,7 @@
     "db:migrate": "payload migrate",
     "db:change": "payload migrate:create",
     "generate": "wn sync && payload generate:types && payload generate:importmap",
+    "backup": "wn backup",
     "seed": "payload run scripts/seed.ts"
   },
   "dependencies": {
@@ -31,6 +32,7 @@
     "@fontsource-variable/heebo": "6.0.0",
     "@fontsource-variable/rubik": "6.0.0",
     "@payloadcms/db-postgres": "3.97.0",
+    "@payloadcms/db-sqlite": "3.97.0",
     "@payloadcms/email-nodemailer": "3.97.0",
     "@payloadcms/next": "3.97.0",
     "@payloadcms/storage-s3": "3.97.0",
