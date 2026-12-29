@@ -39,6 +39,10 @@ Push the folder to a branch of its own and let the host deploy that branch: `npm
 
 For a trial copy, `SITE_HIDDEN=true` keeps the site out of search engines.
 
+## Email
+
+Set it at Settings › Email in the admin, or with the `SMTP_*` variables. [The guide](email.md).
+
 ## Uploads
 
 Files are saved in `./media`. If your host does not keep files between deploys (most cloud services do not), set the `S3_*` values. Amazon S3, Cloudflare R2 and other compatible services work.

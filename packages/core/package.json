@@ -47,9 +47,11 @@
     "./admin.css": "./src/admin/admin.css",
     "./canvas.css": "./src/site/canvas.css",
     "./proxy": "./src/proxy.ts",
+    "./mail": "./src/mail.ts",
     "./words": "./src/lib/words.ts"
   },
   "dependencies": {
+    "nodemailer": "^10.6.11",
     "typescript": "5.9.3"
   },
   "peerDependencies": {
@@ -60,7 +62,6 @@
     "@payloadcms/db-sqlite": "3.97.0",
     "@payloadcms/translations": "3.97.0",
     "@payloadcms/storage-s3": "3.97.0",
-    "@payloadcms/email-nodemailer": "3.97.0",
     "@tiptap/react": "^3",
     "@tiptap/pm": "^3",
     "@tiptap/starter-kit": "^3",

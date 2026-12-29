@@ -1,5 +1,4 @@
 import path from 'node:path'
-import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 import { s3Storage } from '@payloadcms/storage-s3'
 import { en } from '@payloadcms/translations/languages/en'
 import { he } from '@payloadcms/translations/languages/he'
@@ -11,6 +10,8 @@ import { categories, media, menus, users } from './collections/system'
 import type { SiteDefinition } from './define'
 import { registerHandlers } from './events'
 import { appearance, pluginSettings, pluginState, settings } from './globals'
+import { mailAdapter } from './lib/mail'
+import { mailEndpoints } from './lib/mail-endpoint'
 import { closedWhenOff, pluginEndpoints } from './lib/plugins'
 import { setSite } from './lib/registry'
 import { isRTL, pickDefaults, LANGUAGES } from './lib/words'
@@ -35,7 +36,6 @@ export async function createConfig(definition: SiteDefinition, root: string, opt
   setSite(site)
   registerHandlers(plugins.filter((m) => m.on).map((m) => ({ plugin: m.slug, handlers: m.on! })))
   const siteURL = process.env.SITE_URL || ''
-  const smtp = process.env.SMTP_HOST
 
   const collections = [
     pagesCollection(site), postsCollection(site), ...(site.content ?? []).map((c) => (c.plugin ? closedWhenOff(customCollection(c, site), c.plugin) : customCollection(c, site))),
@@ -49,7 +49,7 @@ export async function createConfig(definition: SiteDefinition, root: string, opt
     csrf: siteURL ? [siteURL] : [],
     telemetry: false,
     graphQL: { disable: true },
-    endpoints: pluginEndpoints(plugins),
+    endpoints: [...mailEndpoints, ...pluginEndpoints(plugins)],
     db: await connectDatabase(root, site.database, options.migrations),
     sharp,
     i18n: { fallbackLanguage: lang in LANGUAGES ? (lang as keyof typeof LANGUAGES) : 'en', supportedLanguages: { en, he } },
@@ -69,18 +69,11 @@ export async function createConfig(definition: SiteDefinition, root: string, opt
         views: {
           dashboard: { Component: '@word-next/core/admin/Dashboard#Dashboard' },
           plugins: { Component: '@word-next/core/admin/PluginsView#PluginsView', path: '/plugins', exact: true },
+          email: { Component: '@word-next/core/admin/EmailView#EmailView', path: '/email', exact: true },
         },
       },
     },
-    ...(smtp
-      ? {
-          email: nodemailerAdapter({
-            defaultFromAddress: process.env.SMTP_FROM || 'no-reply@example.com',
-            defaultFromName: site.name,
-            transportOptions: { host: smtp, port: Number(process.env.SMTP_PORT || 587), auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } },
-          }),
-        }
-      : {}),
+    email: mailAdapter(site.name),
     plugins: [
       s3Storage({
         enabled: Boolean(process.env.S3_BUCKET),

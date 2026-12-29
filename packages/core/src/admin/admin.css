@@ -227,3 +227,16 @@ body:has(.wn-editor) :is(.wn-bar, .wn-side, .wn-burger) { display: none; }
 
 /* Whoever registers on the first screen becomes the manager, so there is no role to choose. */
 .create-first-user .wn-role { display: none; }
+
+/* email */
+.wn-mail { max-width: 34rem; gap: 18px; }
+.wn-mail small { font-weight: 400; color: var(--wn-muted); font-size: 12.5px; }
+.wn-mail a { color: var(--wn-accent); }
+.wn-mail__ways { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; }
+.wn-mail__ways legend { margin-bottom: 8px; padding: 0; }
+.wn-mail__ways label { display: grid; grid-template-columns: auto 1fr; gap: 9px; align-items: start; }
+.wn-mail__ways label:has(:disabled) { opacity: .6; }
+.wn-mail__ways input { margin: 4px 0 0; }
+.wn-mail__ways small { display: block; }
+.wn-mail details summary { cursor: pointer; color: var(--wn-accent); }
+.wn-mail__note { margin: 0; }

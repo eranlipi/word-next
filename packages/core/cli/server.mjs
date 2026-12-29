@@ -75,6 +75,8 @@ export function packServer(root, args) {
     const tables = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all().map((t) => t.name)
     // Accounts and messages from visitors stay behind: this folder often travels through Git.
     for (const t of ['users_sessions', 'users', 'payload_preferences', 'payload_preferences_rels', 'payload_locked_documents', 'payload_locked_documents_rels', 'form_submissions']) if (tables.includes(t)) db.exec(`DELETE FROM "${t}"`)
+    // The mailbox belongs to this server, and its password cannot be read on another one.
+    if (tables.includes('payload_kv')) db.exec("DELETE FROM payload_kv WHERE key LIKE 'word-next-mail%'")
     db.exec('VACUUM')
     db.close()
     fs.cpSync(copy, path.join(out, 'initial-content'), { recursive: true })

@@ -1,5 +1,6 @@
 import { expect, test, type APIRequestContext, type FrameLocator, type Page } from '@playwright/test'
 import sharp from 'sharp'
+import { fakeSmtp } from '../smtp'
 
 // One story, in order, on an empty database: set up the site, write, publish, and check who may do what.
 test.describe.configure({ mode: 'serial' })
@@ -229,6 +230,77 @@ test('plugins: the contact form collects messages, and disappears when switched 
   expect((await request.post('/api/form-submissions', { data: { name: 'x', email: 'a@b.co', message: 'x' } })).status()).toBe(403)
   await page.getByRole('row', { name: /טפסים/ }).getByRole('button', { name: 'הפעלה' }).click()
   await saved('פעיל')
+})
+
+test('email: a mailbox is connected only if it works, and then messages and password resets go out', async ({ browser, request }) => {
+  const smtp = await fakeSmtp(2525, 'office@example.com', 'right-pass')
+  try {
+    await page.goto('/admin/email')
+    await expect(page.getByText('האתר עדיין לא שולח מיילים')).toBeVisible()
+    await page.locator('input[name=from]').fill('office@example.com')
+    await page.getByText('פרטי השרת', { exact: true }).click()
+    await page.locator('input[name=host]').fill('localhost')
+    await page.locator('select[name=port]').selectOption('2525')
+    await page.locator('input[name=pass]').fill('wrong-pass')
+    await page.getByRole('button', { name: 'שמירה ושליחת' }).click()
+    await saved('לא התקבלו')
+    await page.reload()
+    await expect(page.getByText('האתר עדיין לא שולח מיילים')).toBeVisible()
+
+    await page.locator('input[name=from]').fill('office@example.com')
+    await page.getByText('פרטי השרת', { exact: true }).click()
+    await page.locator('input[name=host]').fill('localhost')
+    await page.locator('select[name=port]').selectOption('2525')
+    await page.locator('input[name=pass]').fill('right-pass')
+    await page.locator('input[name=notify]').fill('owner@example.com')
+    await page.getByRole('button', { name: 'שמירה ושליחת' }).click()
+    await saved('נשמר. מייל ניסיון')
+    expect(smtp.read()).toHaveLength(1)
+    expect(smtp.read()[0]).toContain(`To: ${ADMIN.email}`)
+    await shot(page, '10-email')
+
+    await page.setViewportSize({ width: 390, height: 1150 })
+    await page.goto('/admin/email')
+    await shot(page, '11-email-phone')
+    await page.setViewportSize({ width: 1280, height: 720 })
+
+    // The password never comes back to the browser, and does not follow the settings to another server.
+    await page.reload()
+    await expect(page.getByText('דרך localhost')).toBeVisible()
+    expect(await page.content()).not.toContain('right-pass')
+    const elsewhere = await page.request.post('/api/site-mail', { headers, data: { mode: 'smtp', from: 'office@example.com', host: '127.0.0.1', port: 2525 } })
+    expect(elsewhere.status()).toBe(400)
+    expect(await elsewhere.text()).toContain('צריך להזין את הסיסמה')
+    expect((await request.post('/api/site-mail', { headers, data: { mode: 'server' } })).status()).toBe(403)
+    expect((await request.get('/api/payload-kv')).ok()).toBe(false)
+
+    const visitor = await browser.newPage()
+    await visitor.goto('/contact')
+    await visitor.getByLabel('שם').fill('נועה')
+    await visitor.getByLabel('אימייל').fill('noa@example.com')
+    await visitor.getByLabel('הודעה').fill('מתי אתם פתוחים?')
+    await visitor.getByLabel('קראתי ואישרתי').check()
+    await visitor.getByRole('button', { name: 'שליחה' }).click()
+    await expect(visitor.getByText('ההודעה נשלחה')).toBeVisible()
+    await visitor.close()
+    await expect.poll(() => smtp.read().length).toBe(2)
+    expect(smtp.read()[1]).toContain('To: owner@example.com')
+    expect(smtp.read()[1]).toContain('Reply-To: noa@example.com')
+    expect(smtp.read()[1]).toContain('פנייה חדשה מהאתר: נועה')
+    expect(smtp.read()[1]).toContain('מתי אתם פתוחים?')
+
+    const forgot = (email: string) => request.post('/api/users/forgot-password', { headers, data: { email } })
+    const [real, none] = [await forgot(ADMIN.email), await forgot('nobody@example.com')]
+    expect([real.status(), await real.text()]).toEqual([none.status(), await none.text()])
+    expect(smtp.read()).toHaveLength(3)
+    expect(smtp.read()[2]).toMatch(/\/admin\/reset\/[0-9a-f]{20,}/)
+    expect(smtp.read()[2]).toContain('dir="rtl"')
+  } finally { smtp.close() }
+
+  // With the mailbox gone, a visitor's message is still kept, and the manager is told.
+  const sent = await request.post('/api/form-submissions', { data: { name: 'דן', email: 'dan@example.com', message: 'שלום' } })
+  expect(sent.status()).toBe(201)
+  await expect(async () => { await page.goto('/admin/email'); await expect(page.getByText('המייל האחרון לא נשלח')).toBeVisible({ timeout: 1500 }) }).toPass()
 })
 
 test('an author writes drafts but cannot publish, edit others or manage the site', async ({ browser }) => {

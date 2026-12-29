@@ -37,7 +37,7 @@ export async function Nav({ payload, user, permissions, i18n }: ServerProps) {
         }]
       : []),
     ...(may('users', 'create') ? [{ icon: 'users', label: _('Users'), href: list('users') }] : []),
-    ...(mayGlobal('settings') ? [{ icon: 'gear', label: _('Settings'), href: '/admin/globals/settings' }] : []),
+    ...(mayGlobal('settings') ? [{ icon: 'gear', label: _('Settings'), href: '/admin/globals/settings', children: [{ label: _('General'), href: '/admin/globals/settings' }, { label: _('Email'), href: '/admin/email' }] }] : []),
   ]
   return <SideMenu entries={entries} />
 }

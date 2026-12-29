@@ -68,6 +68,10 @@ on: {
 
 They run only while the plugin is on. An error is logged and does not stop what the person was doing.
 
+### Email
+
+`sendMail(req.payload, { subject, text })` from `@word-next/core/mail` sends through whatever the manager set up. [Details](email.md#for-developers).
+
 ### On the site
 
 - `await getPluginSettings('reviews')` from `@word-next/core/site` gives the settings, or `null` when the plugin is off. Use it on the server only, and never pass a key to a browser component.

@@ -1,4 +1,6 @@
 import { APIError, type CollectionConfig } from 'payload'
+import { sendMail } from '@word-next/core/mail'
+import { lang } from '@/site.locale'
 import { anyone, definePlugin, editors, emit, say } from '@word-next/core'
 
 // A simple brake on automated sending: 5 messages per address in 10 minutes, per server.
@@ -49,10 +51,19 @@ const submissions: CollectionConfig = {
 export default definePlugin({
   slug: 'forms',
   label: { en: 'Forms and messages', he: 'טפסים ופניות' },
-  description: { en: 'Adds a contact form block and keeps what people send on the Messages screen.', he: 'מוסיף בלוק של טופס יצירת קשר ושומר את הפניות במסך "פניות".' },
+  description: { en: 'Adds a contact form block, keeps what people send on the Messages screen and emails it to you.', he: 'מוסיף בלוק של טופס יצירת קשר שומר את הפניות במסך "פניות" ושולח אותן במייל.' },
   version: '0.1.0',
   author: 'word-next',
   defaultEnabled: true,
   collections: [submissions],
+  on: {
+    'form.submitted': ({ doc, req }) => {
+      const line = (label: { en: string; he: string }, value: unknown) => (value ? `${say(label, lang)}: ${String(value)}\n` : '')
+      const text = `${line({ en: 'Name', he: 'שם' }, doc.name)}${line({ en: 'Email', he: 'אימייל' }, doc.email)}${line({ en: 'Phone', he: 'טלפון' }, doc.phone)}${line({ en: 'Page', he: 'עמוד' }, doc.page)}\n${String(doc.message ?? '')}\n\n${process.env.SITE_URL ?? ''}/admin/collections/form-submissions/${String(doc.id)}`
+      // The visitor does not wait for the mail server, and the message is already saved if it fails.
+      void sendMail(req.payload, { subject: `${say({ en: 'New message from the site', he: 'פנייה חדשה מהאתר' }, lang)}: ${String(doc.name ?? '')}`, text, replyTo: String(doc.email ?? '') || undefined })
+        .catch((e: Error) => req.payload.logger.error({ msg: e.message }))
+    },
+  },
   nav: [{ label: { en: 'Messages', he: 'פניות' }, href: '/collections/form-submissions' }],
 })

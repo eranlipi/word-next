@@ -21,6 +21,7 @@ Sites built with AI tools usually keep their text inside the code, so every smal
 - **Shared values:** write `{{price}}` in any text and change it once in Settings.
 - **English and Hebrew:** the admin opens in the site's language, and each person can switch it. Right-to-left is built in.
 - **Roles:** managers, editors who publish, and authors who only write drafts.
+- **Email without a plugin:** type an address and a password, and the site finds the mail server, checks it and sends a test. Contact form messages and password resets go out by themselves. [How](packages/core/docs/email.md).
 - **Plugins:** install, turn on and off, update and remove. A contact form and a WhatsApp button are included, and [anyone can make, share and sell more](packages/core/docs/plugins.md).
 - **Made for Claude Code:** `CLAUDE.md`, short guides, generators and a check for hard-coded text.
 - **Runs on ordinary web hosting:** no database service and no cloud account needed. The site and its content live on one server that runs Node.js. [Hostinger guide](packages/core/docs/hostinger.md).
@@ -67,7 +68,7 @@ Claude Code reads `CLAUDE.md`, runs `npx wn add block price-table`, and writes t
 
 ## Guides
 
-[Blocks](packages/core/docs/blocks.md) · [Theme](packages/core/docs/theme.md) · [Content types](packages/core/docs/content.md) · [Plugins](packages/core/docs/plugins.md) · [Database](packages/core/docs/database.md) · [Templates](packages/core/docs/templates.md) · [Production](packages/core/docs/deploy.md) · [Hostinger](packages/core/docs/hostinger.md)
+[Blocks](packages/core/docs/blocks.md) · [Theme](packages/core/docs/theme.md) · [Content types](packages/core/docs/content.md) · [Plugins](packages/core/docs/plugins.md) · [Database](packages/core/docs/database.md) · [Templates](packages/core/docs/templates.md) · [Production](packages/core/docs/deploy.md) · [Email](packages/core/docs/email.md) · [Hostinger](packages/core/docs/hostinger.md)
 
 ## Not included yet
 

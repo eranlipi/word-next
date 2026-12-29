@@ -46,6 +46,7 @@ Hostinger's own variables screen replaces the whole list each time, so keep a co
 
 - Open `https://my-trial.hostingersite.com/admin?setup=<SETUP_CODE>` and create the manager.
 - Change a sentence, publish, and look at the page in a private window.
+- At Settings › Email, connect the client's mailbox and send a test. Hostinger's own mailboxes are found by themselves.
 - Deploy again, and check that the change is still there.
 - Open an image, a video and a page that does not exist.
 
@@ -78,6 +79,6 @@ Tables are updated when the site starts. Take a backup before a version that cha
 | `ERR_REQUIRE_ASYNC_MODULE` in the log | The folder was packed with an old version of word-next. Update and pack again |
 | Signing in does not work | `SITE_URL` is not the exact address in the browser |
 | The content went back to the start | `DATABASE_URL` points inside the code folder |
-| "Forgot password" sends nothing | The `SMTP_*` values are missing |
+| "Forgot password" sends nothing | Open Settings › Email and send a test. [More](email.md) |
 
 Hostinger backs up the account, but keep copies elsewhere too: `site.db` together with `media`. While the site is running, copy the database with `npm run backup` or SQLite's own backup, because a plain copy can miss the last changes.
