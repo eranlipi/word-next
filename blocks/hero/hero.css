@@ -1,0 +1,4 @@
+.hero .wrap { display: grid; gap: 2.5rem; align-items: center; }
+.hero .wrap > div { max-width: 44rem; }
+.hero img { width: 100%; border-radius: var(--radius); object-fit: cover; max-height: 520px; }
+@media (min-width: 900px) { .hero .wrap[data-image] { grid-template-columns: 1.1fr 1fr; } }

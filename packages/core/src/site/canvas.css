@@ -1,0 +1,19 @@
+.wn-canvas { min-height: 100vh; padding-block: 52px 160px; }
+.wn-block { position: relative; display: flow-root; cursor: default; }
+.wn-block:hover { outline: 1px solid color-mix(in srgb, #2271b1 55%, transparent); outline-offset: -1px; }
+.wn-block[data-selected] { outline: 2px solid #2271b1; outline-offset: -2px; }
+.wn-block [data-wn-field]:hover, .wn-block [data-wn-richtext]:hover { cursor: text; }
+.wn-block [contenteditable]:focus, .wn-block .tiptap:focus { outline: 1px dashed #2271b1; outline-offset: 4px; }
+.wn-block [data-wn-field]:empty::before { content: 'לחיצה לכתיבה'; opacity: .45; }
+.wn-block [data-wn-richtext]:empty::before { content: 'לחיצה לכתיבה'; opacity: .45; }
+.wn-toolbar { position: sticky; top: 8px; z-index: 50; display: flex; flex-wrap: wrap; width: fit-content; max-width: calc(100% - 16px); margin: -44px 8px 8px; background: #fff; color: #1e1e1e; border: 1px solid #1e1e1e; border-radius: 3px; font: 13px/1 system-ui, sans-serif; box-shadow: 0 2px 8px rgb(0 0 0 / .12); }
+.wn-toolbar > * { min-height: 34px; padding: 0 10px; border: 0; border-inline-end: 1px solid #ddd; background: none; color: inherit; font: inherit; display: inline-flex; align-items: center; cursor: pointer; }
+.wn-toolbar > *:last-child { border-inline-end: 0; }
+.wn-toolbar button:hover, .wn-toolbar [aria-pressed='true'] { background: #1e1e1e; color: #fff; }
+.wn-toolbar button:focus-visible { outline: 2px solid #2271b1; }
+.wn-toolbar button:disabled { opacity: .35; background: none; color: inherit; cursor: default; }
+.wn-handle { font-weight: 600; cursor: grab !important; }
+.wn-drop { position: absolute; inset-inline: 0; top: -2px; height: 4px; background: #2271b1; z-index: 60; }
+.wn-drop-end { top: auto; bottom: -2px; }
+.wn-empty, .wn-broken { margin: 48px auto; max-width: 560px; padding: 32px; text-align: center; border: 1px dashed #8c8f94; color: #50575e; font: 15px/1.6 system-ui, sans-serif; }
+.wn-broken { border-color: #b32d2e; margin-block: 16px; padding: 16px; }

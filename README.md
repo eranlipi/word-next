@@ -1,0 +1,85 @@
+# word-next
+
+A content system for Next.js sites built with Claude Code. Editors get a familiar, WordPress-style admin in Hebrew. Developers get blocks, a theme and modules as plain code.
+
+[עברית](README.he.md)
+
+![The block editor](docs/images/editor.png)
+
+> **Version 0.1, early.** It works end to end and has tests, but it has not run a production site yet.
+> word-next is an independent project. It is not affiliated with WordPress and contains no WordPress code. WordPress plugins and themes do not work here.
+
+## Why
+
+Sites built with AI tools usually keep their text inside the code, so every small change goes back to a developer. In a word-next site, all visitor-facing text comes from fields, and `npm run check` fails if it does not.
+
+## What you get
+
+- **A familiar admin:** side menu, post and page lists with quick edit, bulk actions and trash, media library, menus, users and settings.
+- **A block editor:** the page is shown with the site's real design. Click text to edit it, drag blocks, undo, preview on a phone.
+- **Drafts and versions:** save changes to a live page without publishing them, and bring back an older version.
+- **Shared values:** write `{{price}}` in any text and change it once in Settings.
+- **Roles:** managers, editors who publish, and authors who only write drafts.
+- **Modules:** features that can be switched on and off. A contact form and a WhatsApp button are included.
+- **Made for Claude Code:** `CLAUDE.md`, short guides, generators and a check for hard-coded text.
+- **One site, one install:** each site has its own code, database and users.
+
+Built on [Next.js](https://nextjs.org) 16 and [Payload](https://payloadcms.com) 3, with Postgres.
+
+## Start a site
+
+You need Node.js 22.23.5 or later, and Docker or your own Postgres database.
+
+```bash
+npx degit eranlipi/word-next my-site
+cd my-site
+npm install
+npm run setup     # writes .env, starts the database, creates the tables
+npm run seed      # optional: sample pages to replace
+npm run dev
+```
+
+Open http://localhost:3000/admin and create the first user.
+
+## Build with Claude Code
+
+Fill in `context.md` with the client, then ask in plain words:
+
+> Add a price list block with a title and rows of service and price. Match the style of the cards block.
+
+Claude Code reads `CLAUDE.md`, runs `npx wn add block price-table`, and writes the fields and the component. The block then appears in the editor.
+
+| Command | What it does |
+| --- | --- |
+| `npx wn add block <name>` | A new page section. No database change |
+| `npx wn add content <name>` | A new content type with its own address, such as `/projects` |
+| `npx wn add module <name>` | A feature that can be switched on and off |
+| `npm run check` | Finds visitor-facing text written in the code |
+| `npm run db:change -- <name>` | Writes a migration after a change to content types, modules or settings |
+
+## Guides
+
+[Blocks](packages/core/docs/blocks.md) · [Theme](packages/core/docs/theme.md) · [Content types](packages/core/docs/content.md) · [Modules](packages/core/docs/modules.md) · [Production](packages/core/docs/deploy.md)
+
+## Not included yet
+
+- Importing an existing site, or content from WordPress
+- Scheduled publishing, several languages, online payments
+- Two-step sign-in
+- Editing by several people at once. You get a warning if someone else saved first
+- An admin in languages other than Hebrew
+- An npm package for the core. For now it is copied with the site
+
+## Tests
+
+`npm test` runs the unit tests. The browser tests need an **empty** database and a running site:
+
+```bash
+DATABASE_URL=postgres://.../my_test_db scripts/reset-test-db.sh
+npm run build && npm start &
+npm run test:e2e
+```
+
+## License
+
+[MIT](LICENSE)

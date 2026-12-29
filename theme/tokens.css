@@ -1,0 +1,9 @@
+/* Colors, font and corners come from the Appearance screen. These are the values the theme itself decides. */
+:root {
+  --color-line: color-mix(in srgb, var(--color-text) 14%, var(--color-background));
+  --color-muted: color-mix(in srgb, var(--color-text) 72%, var(--color-background));
+  --color-link: color-mix(in srgb, var(--color-primary) 85%, var(--color-text));
+  --width: 1120px;
+  --width-text: 720px;
+  --space-section: clamp(3rem, 2rem + 4vw, 5.5rem);
+}

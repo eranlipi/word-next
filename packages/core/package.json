@@ -1,0 +1,39 @@
+{
+  "name": "@word-next/core",
+  "version": "0.1.0",
+  "description": "The core of word-next: content model, WordPress-style admin, modules and CLI",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "wn": "./cli/wn.mjs"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./config": "./src/config.ts",
+    "./site": "./src/site/index.ts",
+    "./render": "./src/lib/render.tsx",
+    "./canvas": "./src/site/Canvas.tsx",
+    "./admin/*": "./src/admin/*.tsx",
+    "./admin.css": "./src/admin/admin.css",
+    "./canvas.css": "./src/site/canvas.css"
+  },
+  "dependencies": {
+    "typescript": "5.9.3"
+  },
+  "peerDependencies": {
+    "payload": "3.97.0",
+    "@payloadcms/next": "3.97.0",
+    "@payloadcms/ui": "3.97.0",
+    "@payloadcms/db-postgres": "3.97.0",
+    "@payloadcms/translations": "3.97.0",
+    "@payloadcms/storage-s3": "3.97.0",
+    "@payloadcms/email-nodemailer": "3.97.0",
+    "@tiptap/react": "^3",
+    "@tiptap/pm": "^3",
+    "@tiptap/starter-kit": "^3",
+    "next": ">=16.4.5 <17",
+    "react": "^19",
+    "react-dom": "^19",
+    "sharp": "*"
+  }
+}
