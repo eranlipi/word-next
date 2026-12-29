@@ -26,7 +26,7 @@ class Guard extends React.Component<{ children: React.ReactNode; watch: unknown;
 
 /** The page inside the editor: the site's real blocks and styles, with selection and in-place editing on top. */
 export function Canvas({ components, values, loaderBlocks }: Props) {
-  const [state, setState] = useState<Omit<ToCanvas, 'type'>>({ blocks: [], selected: null, labels: {}, lang: '' })
+  const [state, setState] = useState<Omit<ToCanvas, 'type'>>({ blocks: [], selected: null, labels: {}, lang: '', saves: 0 })
   const _ = words(state.lang)
   const [loaded, setLoaded] = useState<Record<string, unknown>>({})
   const [dropAt, setDropAt] = useState<number | null>(null)
@@ -43,7 +43,7 @@ export function Canvas({ components, values, loaderBlocks }: Props) {
   useEffect(() => {
     const onMessage = (e: MessageEvent<ToCanvas>) => {
       if (e.origin !== window.location.origin || e.source !== window.parent || e.data?.type !== 'wn:state') return
-      setState({ blocks: e.data.blocks, selected: e.data.selected, labels: e.data.labels, lang: e.data.lang })
+      setState({ blocks: e.data.blocks, selected: e.data.selected, labels: e.data.labels, lang: e.data.lang, saves: e.data.saves })
     }
     const onKey = (e: KeyboardEvent) => {
       if (!(e.ctrlKey || e.metaKey)) return
@@ -61,7 +61,7 @@ export function Canvas({ components, values, loaderBlocks }: Props) {
     }
   }, [])
 
-  // Blocks such as "latest posts" bring their own data. Ask the server for it when their settings change.
+  // Blocks such as "latest posts" bring their own data. Ask the server for it when their settings change, and after a save.
   const needs = JSON.stringify(state.blocks.filter((b) => loaderBlocks.includes(b.blockType)))
   useEffect(() => {
     const list = JSON.parse(needs) as BlockData[]
@@ -79,7 +79,7 @@ export function Canvas({ components, values, loaderBlocks }: Props) {
       clearTimeout(timer)
       stop.abort()
     }
-  }, [needs])
+  }, [needs, state.saves])
 
   const startEditing = useCallback((block: BlockData, el: HTMLElement) => {
     finish.current?.()

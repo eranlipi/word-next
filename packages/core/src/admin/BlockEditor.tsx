@@ -37,6 +37,7 @@ export function BlockEditor(p: Props) {
   const [search, setSearch] = useState('')
   const [dirty, setDirty] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [saves, setSaves] = useState(0)
   const [published, setPublished] = useState(p.published)
   const [liveURL, setLiveURL] = useState(p.liveURL)
   const [note, setNote] = useState<Note | null>(null)
@@ -128,6 +129,7 @@ export function BlockEditor(p: Props) {
       const query = `?depth=0${status === 'draft' ? '&draft=true' : ''}`
       const { doc } = await api<{ doc: { id: number; slug?: string; updatedAt: string; publishedAt?: string } }>(p.id ? `/${p.collection}/${p.id}${query}` : `/${p.collection}${query}`, { method: p.id ? 'PATCH' : 'POST', body })
       updatedAt.current = doc.updatedAt
+      setSaves((n) => n + 1)
       setState((old) => ({ ...old, meta: { ...old.meta, slug: doc.slug, publishedAt: doc.publishedAt } }))
       // Keep the dirty flag if something changed while the request was on its way.
       if (current.current === s) setDirty(false)
@@ -173,9 +175,9 @@ export function BlockEditor(p: Props) {
   }
 
   const push = useCallback(() => {
-    const msg: ToCanvas = { type: 'wn:state', blocks: current.current.layout, selected, labels: p.allLabels, lang: _.lang }
+    const msg: ToCanvas = { type: 'wn:state', blocks: current.current.layout, selected, labels: p.allLabels, lang: _.lang, saves }
     frame.current?.contentWindow?.postMessage(msg, window.location.origin)
-  }, [_, p.allLabels, selected])
+  }, [_, p.allLabels, selected, saves])
   useEffect(push, [push, state.layout])
 
   const saveRef = useRef(save)

@@ -11,6 +11,8 @@ export type FieldSchema = {
   hasMany?: boolean
   /** A date field that also asks for the time of day. */
   withTime?: boolean
+  /** An upload field that takes a video instead of an image. */
+  video?: boolean
   min?: number
   max?: number
   defaultValue?: unknown
@@ -20,7 +22,7 @@ export type FieldSchema = {
 export type BlockSchema = { slug: string; label: string; icon: string; category: string; fields: FieldSchema[] }
 
 /** Messages between the editor and its canvas (an iframe on the same site). */
-export type ToCanvas = { type: 'wn:state'; blocks: BlockData[]; selected: string | null; labels: Record<string, string>; lang: string }
+export type ToCanvas = { type: 'wn:state'; blocks: BlockData[]; selected: string | null; labels: Record<string, string>; lang: string; /** Goes up with every save, so blocks that show saved content load it again. */ saves: number }
 export type FromCanvas =
   | { type: 'wn:ready' }
   | { type: 'wn:select'; id: string | null }

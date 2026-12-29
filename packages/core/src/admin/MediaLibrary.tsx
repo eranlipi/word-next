@@ -12,8 +12,11 @@ export type MediaItem = {
 const thumb = (m: MediaItem) => m.sizes?.small?.url || m.url
 const weight = (n: number) => (n > 1048576 ? `${(n / 1048576).toFixed(1)}MB` : `${Math.max(1, Math.round(n / 1024))}KB`)
 
+const IMAGES = 'image/jpeg,image/png,image/webp,image/avif,image/gif'
+const ACCEPT = { image: IMAGES, video: 'video/mp4', all: `${IMAGES},application/pdf,video/mp4` }
+
 /** The grid itself, shared by the Media screen and by the "choose an image" window. */
-export function MediaGrid({ onPick, imagesOnly, activeId }: { onPick: (m: MediaItem | null) => void; imagesOnly?: boolean; activeId?: number | string }) {
+export function MediaGrid({ onPick, only, activeId }: { onPick: (m: MediaItem | null) => void; only?: 'image' | 'video'; activeId?: number | string }) {
   const _ = useWords()
   const [items, setItems] = useState<MediaItem[]>([])
   const [page, setPage] = useState(1)
@@ -26,14 +29,14 @@ export function MediaGrid({ onPick, imagesOnly, activeId }: { onPick: (m: MediaI
   const load = useCallback(async (nextPage: number, term: string) => {
     const q = new URLSearchParams({ limit: '40', page: String(nextPage), sort: '-createdAt', depth: '0' })
     if (term) { q.set('where[and][0][or][0][filename][like]', term); q.set('where[and][0][or][1][alt][like]', term) }
-    if (imagesOnly) q.set('where[and][1][mimeType][like]', 'image/')
+    if (only) q.set('where[and][1][mimeType][like]', `${only}/`)
     try {
       const res = await api<{ docs: MediaItem[]; hasNextPage: boolean }>(`/media?${q}`)
       setItems((old) => (nextPage === 1 ? res.docs : [...old, ...res.docs]))
       setMore(res.hasNextPage)
       setPage(nextPage)
     } catch (e) { setState({ text: (e as Error).message, bad: true }) }
-  }, [imagesOnly])
+  }, [only])
 
   useEffect(() => {
     const t = setTimeout(() => void load(1, search), search ? 250 : 0)
@@ -64,7 +67,7 @@ export function MediaGrid({ onPick, imagesOnly, activeId }: { onPick: (m: MediaI
       onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); void upload(e.dataTransfer.files) }}>
       <div className="wn-media__bar">
         <button type="button" className="wn-btn" onClick={() => input.current?.click()}>{_('Upload files')}</button>
-        <input ref={input} type="file" multiple hidden accept={imagesOnly ? 'image/jpeg,image/png,image/webp,image/avif,image/gif' : 'image/jpeg,image/png,image/webp,image/avif,image/gif,application/pdf,video/mp4'} onChange={(e) => void upload(e.target.files)} />
+        <input ref={input} type="file" multiple hidden accept={ACCEPT[only ?? 'all']} onChange={(e) => void upload(e.target.files)} />
         <span className="wn-hint">{_('or drag them here')}</span>
         <input type="search" placeholder={_('Search media')} aria-label={_('Search media')} value={search} onChange={(e) => setSearch(e.target.value)} />
       </div>

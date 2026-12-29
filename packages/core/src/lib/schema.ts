@@ -17,7 +17,7 @@ export function toSchema(fields: Field[], lang: string): FieldSchema[] {
       type: f.type, name: f.name, label: text(f.label) ?? f.name, description: text(f.admin?.description), required: Boolean(f.required),
       options: f.options?.map((o: string | { label: unknown; value: string }) => (typeof o === 'string' ? { label: o, value: o } : { label: text(o.label) ?? o.value, value: o.value })),
       relationTo: Array.isArray(f.relationTo) ? f.relationTo[0] : f.relationTo,
-      hasMany: Boolean(f.hasMany), withTime: f.admin?.date?.pickerAppearance === 'dayAndTime' || undefined, min: f.min, max: f.max,
+      hasMany: Boolean(f.hasMany), withTime: f.admin?.date?.pickerAppearance === 'dayAndTime' || undefined, video: f.custom?.media === 'video' || undefined, min: f.min, max: f.max,
       defaultValue: typeof f.defaultValue === 'function' ? undefined : f.defaultValue,
       fields: f.fields ? toSchema(f.fields, lang) : undefined,
     }]

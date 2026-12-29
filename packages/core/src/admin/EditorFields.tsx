@@ -92,13 +92,15 @@ function MediaInput({ field: f, value, onChange }: { field: FieldSchema; value: 
   const dialog = useRef<HTMLDialogElement>(null)
   const [open, setOpen] = useState(false)
   const current = value && typeof value === 'object' ? (value as MediaItem) : null
+  const title = f.video ? _('Choose a video') : _('Choose an image')
   useEffect(() => { if (open) dialog.current?.showModal() }, [open])
   return (
     <div className="wn-field">
       <span className="wn-label">{f.label}</span>
-      {current && (
+      {current && (f.video
+        ? <video className="wn-thumb" src={`${current.url}#t=0.1`} preload="metadata" muted playsInline aria-label={current.alt || current.filename} />
         // eslint-disable-next-line @next/next/no-img-element
-        <img className="wn-thumb" src={current.sizes?.small?.url || current.url} alt={current.alt ?? ''} />
+        : <img className="wn-thumb" src={current.sizes?.small?.url || current.url} alt={current.alt ?? ''} />
       )}
       <div className="wn-inline">
         <button type="button" className="wn-btn wn-btn--outline" onClick={() => setOpen(true)}>{current ? _('Replace') : _('Choose from media')}</button>
@@ -106,9 +108,9 @@ function MediaInput({ field: f, value, onChange }: { field: FieldSchema; value: 
       </div>
       {f.description && <small>{f.description}</small>}
       {open && (
-        <dialog ref={dialog} className="wn-dialog" onClose={() => setOpen(false)} aria-label={_('Choose an image')}>
-          <header><h2>{_('Choose an image')}</h2><button type="button" onClick={() => dialog.current?.close()} aria-label={_('Close')}>✕</button></header>
-          <MediaGrid imagesOnly activeId={current?.id} onPick={(m) => { if (m) { onChange(m); dialog.current?.close() } }} />
+        <dialog ref={dialog} className="wn-dialog" onClose={() => setOpen(false)} aria-label={title}>
+          <header><h2>{title}</h2><button type="button" onClick={() => dialog.current?.close()} aria-label={_('Close')}>✕</button></header>
+          <MediaGrid only={f.video ? 'video' : 'image'} activeId={current?.id} onPick={(m) => { if (m) { onChange(m); dialog.current?.close() } }} />
         </dialog>
       )}
     </div>

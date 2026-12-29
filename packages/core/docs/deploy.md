@@ -31,6 +31,8 @@ The contact form's rate limit is also counted per server, and it trusts the `X-F
 ## Database changes
 
 `npm run db:change -- <name>` compares the code with the last migration and writes a new file in `migrations/`. Read it, commit it, and run `npm run db:migrate`.
+
+**Removing a field and adding another in the same place?** The command then stops and asks whether you renamed it, which leaves an AI agent waiting forever. Do it in two steps: remove the old field and create a migration, then add the new one and create a second.
 Adding or changing blocks does not need this. Settings, content types and plugins do.
 
 ## Backups

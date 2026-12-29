@@ -32,6 +32,7 @@ export default defineBlock({
 ```
 
 The editor's side panel supports: `text`, `email`, `textarea`, `number`, `date`, `checkbox`, `select`, `radio`, `upload`, `relationship`, `group`, `array`, and `json` for rich text.
+An `upload` field picks an image. Add `custom: { media: 'video' }` to pick a video (MP4) instead.
 Give every field a `label`. Give text fields a `defaultValue`, so a new block does not look empty.
 
 ### Languages
