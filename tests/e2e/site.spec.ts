@@ -62,8 +62,10 @@ test('a page is built from blocks, edited in place and published', async () => {
   await expect(canvas.locator('.tiptap strong')).toBeVisible()
   await shot(page, '02-editor')
   await page.getByRole('button', { name: 'פרסום', exact: true }).click()
-  await saved('פורסם')
   await expect(page).toHaveURL(/pages\/\d+$/)
+  // The message must still be there after the editor has moved to the page's own address.
+  await page.waitForTimeout(1500)
+  await saved('פורסם')
 })
 
 test('undo, move, duplicate and remove work on blocks', async () => {

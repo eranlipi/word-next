@@ -15,6 +15,10 @@ type Props = {
 type State = { title: string; layout: BlockData[]; meta: Record<string, unknown> }
 type Width = 'full' | 'tablet' | 'phone'
 
+type Note = { text: string; bad?: boolean; link?: string }
+/** The message of a first save, kept while the editor moves from "new" to the saved page's address. */
+let carried: { id: number | string; note: Note; at: number } | null = null
+
 export function BlockEditor(p: Props) {
   const router = useRouter()
   const frame = useRef<HTMLIFrameElement>(null)
@@ -32,7 +36,10 @@ export function BlockEditor(p: Props) {
   const [busy, setBusy] = useState(false)
   const [published, setPublished] = useState(p.published)
   const [liveURL, setLiveURL] = useState(p.liveURL)
-  const [note, setNote] = useState<{ text: string; bad?: boolean; link?: string } | null>(null)
+  const [note, setNote] = useState<Note | null>(null)
+  useEffect(() => {
+    if (carried && String(carried.id) === String(p.id) && Date.now() - carried.at < 15_000) setNote(carried.note)
+  }, [p.id])
   const updatedAt = useRef(p.doc.updatedAt as string | undefined)
   const current = useRef(state)
   const history = useRef<{ past: State[]; future: State[]; stamp: number; key: string }>({ past: [], future: [], stamp: 0, key: '' })
@@ -123,11 +130,14 @@ export function BlockEditor(p: Props) {
       if (current.current === s) setDirty(false)
       const url = doc.slug ? `${p.pathPrefix}${doc.slug}` : null
       if (status === 'published') { setPublished(true); setLiveURL(url) }
-      setNote(status === 'published'
+      const message: Note = status === 'published'
         ? { text: published ? `ה${p.labels.singular} עודכן באתר.` : `ה${p.labels.singular} פורסם.`, link: url ?? undefined }
-        : { text: published ? 'השינויים נשמרו כטיוטה. באתר עדיין מוצגת הגרסה שפורסמה.' : 'הטיוטה נשמרה.' })
+        : { text: published ? 'השינויים נשמרו כטיוטה. באתר עדיין מוצגת הגרסה שפורסמה.' : 'הטיוטה נשמרה.' }
+      setNote(message)
       if (!p.id) {
         setDirty(false)
+        // The editor opens again at the new address, so the message has to travel with it.
+        carried = { id: doc.id, note: message, at: Date.now() }
         router.replace(`${list}/${doc.id}`)
       }
       return doc

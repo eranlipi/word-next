@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 const here = path.dirname(fileURLToPath(import.meta.url))
 const root = path.resolve(here, '../..')
 const out = path.join(here, 'template')
-const SKIP = /^(packages|tests|docs|\.github)\/|^(README(\.he)?\.md|LICENSE|package-lock\.json|playwright\.config\.ts|scripts\/reset-test-db\.sh)$/
+const SKIP = /^(packages|tests|docs|\.github)\/|^(README(\.he)?\.md|LICENSE|package-lock\.json|playwright\.config\.ts|scripts\/(reset-test-db|test-package)\.sh)$/
 
 fs.rmSync(out, { recursive: true, force: true })
 const files = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' }).split('\0').filter((f) => f && !SKIP.test(f))
