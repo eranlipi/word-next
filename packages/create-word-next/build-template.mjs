@@ -8,7 +8,7 @@ import { readTemplate } from '../core/cli/template-rules.mjs'
 const here = path.dirname(fileURLToPath(import.meta.url))
 const root = path.resolve(here, '../..')
 const out = path.join(here, 'template')
-const SKIP = /^(packages|templates|tests|docs|\.github)\/|^(README(\.he)?\.md|LICENSE|package-lock\.json|playwright\.config\.ts|scripts\/(reset-test-db|check-migrations|test-package|test-plugin)\.sh)$/
+const SKIP = /^(packages|templates|tests|docs|\.github)\/|^(README(\.he)?\.md|LICENSE|package-lock\.json|playwright\.config\.ts|scripts\/(reset-test-db|check-migrations|test-package|test-plugin|test-server)\.sh)$/
 
 fs.rmSync(out, { recursive: true, force: true })
 const files = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' }).split('\0').filter((f) => f && !SKIP.test(f))
