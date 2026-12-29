@@ -224,3 +224,6 @@ body:has(.wn-editor) :is(.wn-bar, .wn-side, .wn-burger) { display: none; }
 .wn-addplugin { padding: 0 16px; margin-block: 12px 16px; max-width: 720px; }
 .wn-addplugin summary { padding-block: 12px; cursor: pointer; font-weight: 600; }
 .wn-addplugin pre { padding: 10px 12px; background: #f0f0f1; overflow-x: auto; }
+
+/* Whoever registers on the first screen becomes the manager, so there is no role to choose. */
+.create-first-user .wn-role { display: none; }

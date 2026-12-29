@@ -44,6 +44,21 @@ jobs:
         if: failure()
         with: { name: "${{ matrix.tests }}-results", path: test-results, if-no-files-found: ignore }
 
+  server:
+    # The folder that "wn server" makes, started the way a web host starts it, and replaced by a new version.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: bash scripts/test-server.sh "$RUNNER_TEMP/server"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: server-results, path: test-results, if-no-files-found: ignore }
+
   test:
     strategy:
       fail-fast: false

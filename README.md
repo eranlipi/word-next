@@ -6,7 +6,7 @@ A content system for Next.js sites built with Claude Code. Editors get a familia
 
 ![The block editor](docs/images/editor-en.png)
 
-> **Version 0.1, early.** It works end to end and has tests, but it has not run a production site yet.
+> **Version 0.1, early.** It works end to end and has tests. The first live site moved to it in December 2026, on ordinary web hosting.
 > word-next is an independent project. It is not affiliated with WordPress and contains no WordPress code. WordPress plugins and themes do not work here.
 
 ## Why
@@ -23,6 +23,7 @@ Sites built with AI tools usually keep their text inside the code, so every smal
 - **Roles:** managers, editors who publish, and authors who only write drafts.
 - **Plugins:** install, turn on and off, update and remove. A contact form and a WhatsApp button are included, and [anyone can make, share and sell more](packages/core/docs/plugins.md).
 - **Made for Claude Code:** `CLAUDE.md`, short guides, generators and a check for hard-coded text.
+- **Runs on ordinary web hosting:** no database service and no cloud account needed. The site and its content live on one server that runs Node.js. [Hostinger guide](packages/core/docs/hostinger.md).
 - **One site, one install:** each site has its own code, database and users.
 
 Built on [Next.js](https://nextjs.org) 16 and [Payload](https://payloadcms.com) 3, with SQLite by default and Postgres when you want it.
@@ -61,11 +62,12 @@ Claude Code reads `CLAUDE.md`, runs `npx wn add block price-table`, and writes t
 | `npx wn add plugin <name>` | Starts a plugin of your own |
 | `npm run check` | Finds visitor-facing text written in the code |
 | `npm run backup` | Copies the database and the uploads, while the site is running |
+| `npx wn server <folder>` | Packs a ready site for hosts that cannot build it, such as Hostinger |
 | `npm run db:change -- <name>` | Writes a migration after a change to content types, plugins or settings |
 
 ## Guides
 
-[Blocks](packages/core/docs/blocks.md) · [Theme](packages/core/docs/theme.md) · [Content types](packages/core/docs/content.md) · [Plugins](packages/core/docs/plugins.md) · [Database](packages/core/docs/database.md) · [Templates](packages/core/docs/templates.md) · [Production](packages/core/docs/deploy.md)
+[Blocks](packages/core/docs/blocks.md) · [Theme](packages/core/docs/theme.md) · [Content types](packages/core/docs/content.md) · [Plugins](packages/core/docs/plugins.md) · [Database](packages/core/docs/database.md) · [Templates](packages/core/docs/templates.md) · [Production](packages/core/docs/deploy.md) · [Hostinger](packages/core/docs/hostinger.md)
 
 ## Not included yet
 
@@ -88,7 +90,7 @@ npm run build && npm start &
 npm run test:e2e
 ```
 
-`scripts/test-package.sh` creates an English site from the npm packages. `npx playwright test english` tests it.
+`scripts/test-server.sh` packs a site with `wn server`, starts it as a web host does, and replaces it with a new version. `scripts/test-package.sh` creates an English site from the npm packages. `npx playwright test english` tests it.
 
 ## License
 

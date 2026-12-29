@@ -139,7 +139,7 @@ export const users: CollectionConfig = {
       name: 'role', label: all('Role'), type: 'select', required: true, defaultValue: 'author', saveToJWT: true,
       access: { create: adminField, update: adminField },
       options: [{ label: all('Manager'), value: 'admin' }, { label: all('Editor'), value: 'editor' }, { label: all('Author'), value: 'author' }],
-      admin: { description: all('Authors save drafts. Editors publish. Managers also handle users, plugins and settings.') },
+      admin: { className: 'wn-role', description: all('Authors save drafts. Editors publish. Managers also handle users, plugins and settings.') },
     },
   ],
 }

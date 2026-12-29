@@ -20,11 +20,11 @@ npm start
 
 The included `Dockerfile` does the same, without the backup. Mount volumes on `/app/data` and `/app/media`, or the content is lost with the container. 
 
-**Protect the first sign-up.** Whoever opens `/admin` first creates the manager account. Set `SETUP_CODE` to a long random text before the first deploy, and open `https://your-site/admin?setup=<the code>`. Nobody can register without that link.
+**Protect the first sign-up.** Whoever opens `/admin` first creates the manager account. Set `SETUP_CODE` to a long random text before the first deploy, and open `https://your-site/admin?setup=<the code>`. Nobody can register without that link, and anyone who tries sees an explanation instead of the form.
 
 ## Hosts that cannot build the site
 
-Some web hosts run Node.js but are too old to build Next.js. Build on your computer or in GitHub Actions, and send the result:
+Some web hosts run Node.js but are too old to build Next.js. Hostinger is one, and has [its own guide](hostinger.md). Build on your computer or in GitHub Actions, and send the result:
 
 ```bash
 npx wn server ../my-site-server                  # a folder that is ready to run
