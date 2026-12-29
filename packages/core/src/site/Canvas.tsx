@@ -93,11 +93,13 @@ export function Canvas({ components, values, loaderBlocks }: Props) {
         element: el,
         extensions: [StarterKit.configure({ heading: { levels: [2, 3, 4] }, link: { openOnClick: false, autolink: true } })],
         content: (raw as object) ?? { type: 'doc', content: [{ type: 'paragraph' }] },
-        autofocus: 'end',
         onUpdate: ({ editor: ed }) => send({ type: 'wn:field', id: block.id, path, value: ed.getJSON() }),
         // The toolbar shows which marks are on, so it re-renders with every change.
         onTransaction: () => setTick((n) => n + 1),
       })
+      // Focus now, not through `autofocus`, which waits a moment and loses whatever is typed meanwhile.
+      editor.commands.setTextSelection(editor.state.doc.content.size)
+      editor.view.focus()
       setRich(editor)
       finish.current = () => { editor.destroy(); done() }
       return
