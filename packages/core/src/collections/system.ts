@@ -3,26 +3,27 @@ import { adminField, admins, anyone, editors, isAdmin, isEditor, loggedIn } from
 import type { SiteDefinition } from '../define'
 import { emit } from '../events'
 import { refreshAfterChange, refreshAfterDelete, slugField } from '../fields'
+import { all, words } from '../lib/words'
 
 const LIST = '@word-next/core/admin/ListView#ListView'
 
 export const categories: CollectionConfig = {
   slug: 'categories',
-  labels: { singular: 'קטגוריה', plural: 'קטגוריות' },
+  labels: { singular: all('Category'), plural: all('Categories') },
   access: { read: anyone, create: editors, update: editors, delete: editors },
   admin: { useAsTitle: 'name', components: { views: { list: { Component: LIST } } } },
   custom: { wn: { columns: ['slug'] } },
   hooks: { afterChange: [refreshAfterChange], afterDelete: [refreshAfterDelete] },
   fields: [
-    { name: 'name', label: 'שם', type: 'text', required: true },
-    { name: 'description', label: 'תיאור', type: 'textarea' },
+    { name: 'name', label: all('Name'), type: 'text', required: true },
+    { name: 'description', label: all('Description'), type: 'textarea' },
     slugField(),
   ],
 }
 
 export const media: CollectionConfig = {
   slug: 'media',
-  labels: { singular: 'קובץ', plural: 'מדיה' },
+  labels: { singular: all('File'), plural: all('Media') },
   access: {
     read: anyone,
     create: loggedIn,
@@ -44,37 +45,37 @@ export const media: CollectionConfig = {
     ],
   },
   fields: [
-    { name: 'alt', label: 'טקסט חלופי', type: 'text', admin: { description: 'מה רואים בתמונה. חשוב לנגישות ולגוגל.' } },
-    { name: 'caption', label: 'כיתוב', type: 'text' },
+    { name: 'alt', label: all('Alt text'), type: 'text', admin: { description: all('What the picture shows. It matters for accessibility and for search.') } },
+    { name: 'caption', label: all('Caption'), type: 'text' },
   ],
 }
 
 export const menus = (site: SiteDefinition): CollectionConfig => {
   const linkFields = [
-    { name: 'label', label: 'טקסט', type: 'text' as const, required: true },
+    { name: 'label', label: all('Text'), type: 'text' as const, required: true },
     {
-      name: 'page', label: 'עמוד באתר', type: 'relationship' as const,
+      name: 'page', label: all('Page on this site'), type: 'relationship' as const,
       relationTo: ['pages', 'posts', 'categories', ...(site.content ?? []).map((c) => c.slug)] as never,
     },
-    { name: 'url', label: 'או כתובת אחרת', type: 'text' as const, admin: { description: `למשל /${site.blogPath} או https://example.com` } },
-    { name: 'newTab', label: 'לפתוח בלשונית חדשה', type: 'checkbox' as const },
+    { name: 'url', label: all('Or another address'), type: 'text' as const, admin: { description: all('Such as {path} or https://example.com', { path: `/${site.blogPath}` }) } },
+    { name: 'newTab', label: all('Open in a new tab'), type: 'checkbox' as const },
   ]
   return {
     slug: 'menus',
-    labels: { singular: 'תפריט', plural: 'תפריטים' },
+    labels: { singular: all('Menu|singular'), plural: all('Menus') },
     access: { read: loggedIn, create: editors, update: editors, delete: editors },
     admin: { useAsTitle: 'name', components: { views: { list: { Component: LIST } } } },
     custom: { wn: { columns: ['location'] } },
     hooks: { afterChange: [refreshAfterChange], afterDelete: [refreshAfterDelete] },
     fields: [
-      { name: 'name', label: 'שם התפריט', type: 'text', required: true },
+      { name: 'name', label: all('Menu name'), type: 'text', required: true },
       {
-        name: 'location', label: 'מיקום', type: 'select', required: true, unique: true,
-        options: [{ label: 'ראש האתר', value: 'header' }, { label: 'תחתית האתר', value: 'footer' }],
+        name: 'location', label: all('Location'), type: 'select', required: true, unique: true,
+        options: [{ label: all('Top of the site'), value: 'header' }, { label: all('Bottom of the site'), value: 'footer' }],
       },
       {
-        name: 'items', label: 'פריטים', type: 'array', labels: { singular: 'פריט', plural: 'פריטים' },
-        fields: [...linkFields, { name: 'children', label: 'תת-תפריט', type: 'array', labels: { singular: 'פריט', plural: 'פריטים' }, fields: linkFields }],
+        name: 'items', label: all('Items'), type: 'array', labels: { singular: all('Item'), plural: all('Items') },
+        fields: [...linkFields, { name: 'children', label: all('Submenu'), type: 'array', labels: { singular: all('Item'), plural: all('Items') }, fields: linkFields }],
       },
     ],
   }
@@ -82,7 +83,7 @@ export const menus = (site: SiteDefinition): CollectionConfig => {
 
 export const users: CollectionConfig = {
   slug: 'users',
-  labels: { singular: 'משתמש', plural: 'משתמשים' },
+  labels: { singular: all('User'), plural: all('Users') },
   auth: {
     maxLoginAttempts: 5,
     lockTime: 10 * 60 * 1000,
@@ -101,8 +102,8 @@ export const users: CollectionConfig = {
   custom: { wn: { columns: ['email', 'role'] } },
   hooks: {
     beforeValidate: [
-      ({ data }) => {
-        if (data?.password && String(data.password).length < 10) throw new APIError('הסיסמה צריכה להיות באורך 10 תווים לפחות.', 400, undefined, true)
+      ({ data, req }) => {
+        if (data?.password && String(data.password).length < 10) throw new APIError(words(req.i18n.language)('The password must have at least 10 characters.'), 400, undefined, true)
         return data
       },
     ],
@@ -117,7 +118,7 @@ export const users: CollectionConfig = {
       async ({ id, req }) => {
         const target = (await req.payload.findByID({ collection: 'users' as never, id, req, overrideAccess: true })) as { role?: string }
         const others = await req.payload.count({ collection: 'users' as never, req, overrideAccess: true, where: { and: [{ role: { equals: 'admin' } }, { id: { not_equals: id } }] } })
-        if (target.role === 'admin' && others.totalDocs === 0) throw new APIError('אי אפשר למחוק את המנהל האחרון.', 400, undefined, true)
+        if (target.role === 'admin' && others.totalDocs === 0) throw new APIError(words(req.i18n.language)('You cannot delete the last manager.'), 400, undefined, true)
       },
     ],
     afterChange: [
@@ -128,12 +129,12 @@ export const users: CollectionConfig = {
     ],
   },
   fields: [
-    { name: 'name', label: 'שם', type: 'text', required: true },
+    { name: 'name', label: all('Name'), type: 'text', required: true },
     {
-      name: 'role', label: 'תפקיד', type: 'select', required: true, defaultValue: 'author', saveToJWT: true,
+      name: 'role', label: all('Role'), type: 'select', required: true, defaultValue: 'author', saveToJWT: true,
       access: { create: adminField, update: adminField },
-      options: [{ label: 'מנהל', value: 'admin' }, { label: 'עורך', value: 'editor' }, { label: 'כותב', value: 'author' }],
-      admin: { description: 'כותב שומר טיוטות. עורך מפרסם. מנהל גם מנהל משתמשים, מודולים והגדרות.' },
+      options: [{ label: all('Manager'), value: 'admin' }, { label: all('Editor'), value: 'editor' }, { label: all('Author'), value: 'author' }],
+      admin: { description: all('Authors save drafts. Editors publish. Managers also handle users, modules and settings.') },
     },
   ],
 }

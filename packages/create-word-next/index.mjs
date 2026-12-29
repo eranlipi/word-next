@@ -10,16 +10,22 @@ const args = process.argv.slice(2)
 const run = (cmd, list, cwd, stdio = 'inherit') => spawnSync(cmd, list, { cwd, stdio, shell: process.platform === 'win32' }).status === 0
 
 async function main() {
-  if (args.includes('--help') || args.includes('-h')) return console.log('npm create word-next@latest <folder>\n\n  --skip-install   Create the files without installing packages')
+  if (args.includes('--help') || args.includes('-h')) return console.log('npm create word-next@latest <folder>\n\n  --lang en|he     Language of the site and its admin (default: en)\n  --skip-install   Create the files without installing packages')
+  const at = args.findIndex((a) => a === '--lang' || a.startsWith('--lang='))
+  const [flag] = at < 0 ? [] : args.splice(at, args[at] === '--lang' ? 2 : 1).slice(-1)
+  let lang = flag?.replace('--lang=', '')
   const unknown = args.find((a) => a.startsWith('-') && a !== '--skip-install')
   if (unknown) throw new Error(`Unknown option ${unknown}. Try --help.`)
 
   let target = args.find((a) => !a.startsWith('-'))
-  if (!target && process.stdin.isTTY) {
+  if (process.stdin.isTTY && (!target || !lang)) {
     const ask = readline.createInterface({ input: process.stdin, output: process.stdout })
-    target = (await ask.question('Folder name (my-site): ')).trim() || 'my-site'
+    target ??= (await ask.question('Folder name (my-site): ')).trim() || 'my-site'
+    lang ??= (await ask.question('Site language, en or he (en): ')).trim().toLowerCase() || 'en'
     ask.close()
   }
+  lang ??= 'en'
+  if (!['en', 'he'].includes(lang)) throw new Error(`"${lang}" is not available. Choose en or he.`)
   if (!target) throw new Error('Give a folder name: npm create word-next@latest my-site')
 
   const dir = path.resolve(target)
@@ -31,6 +37,9 @@ async function main() {
   fs.renameSync(path.join(dir, '_gitignore'), path.join(dir, '.gitignore'))
   const pkgFile = path.join(dir, 'package.json')
   fs.writeFileSync(pkgFile, JSON.stringify({ ...JSON.parse(fs.readFileSync(pkgFile, 'utf8')), name, version: '0.1.0' }, null, 2) + '\n')
+  const locale = path.join(dir, 'site.locale.ts')
+  const timeZone = lang === 'he' ? 'Asia/Jerusalem' : Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
+  fs.writeFileSync(locale, fs.readFileSync(locale, 'utf8').replace(/= 'he'/, `= '${lang}'`).replace(/timeZone = '.*'/, `timeZone = '${timeZone}'`))
   const readme = path.join(dir, 'README.md')
   fs.writeFileSync(readme, fs.readFileSync(readme, 'utf8').replace('__NAME__', name))
   console.log(`✔ Created ${name}`)

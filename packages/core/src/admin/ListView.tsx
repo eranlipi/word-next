@@ -3,15 +3,17 @@ import React from 'react'
 import { isEditor } from '../access'
 import { pathOf } from '../site/paths'
 import { getSite } from '../lib/registry'
+import { say, words } from '../lib/words'
 import { ListTable, type Row } from './ListTable'
 
 const PER_PAGE = 20
-const label = (v: unknown) => (typeof v === 'string' ? v : '')
 const one = (v: unknown) => (Array.isArray(v) ? v[0] : v) as string | undefined
 
 /** Posts, pages and every other list: status filters, search, bulk actions, quick edit and trash. */
 export async function ListView(props: ListViewServerProps) {
   const { payload, user, searchParams, i18n } = props
+  const _ = words(i18n.language)
+  const label = (v: unknown) => say(v, i18n.language)
   const config = props.collectionConfig as CollectionConfig
   const slug = config.slug as never
   const meta = (config.custom?.wn ?? {}) as { kind?: string; columns?: string[]; readOnly?: boolean }
@@ -51,7 +53,7 @@ export async function ListView(props: ListViewServerProps) {
     if (v && typeof v === 'object') return String(v.name ?? v.title ?? v.email ?? '')
     return v == null ? '' : String(v)
   }
-  const columns = (meta.columns ?? []).map((name) => ({ name, label: label(field(name)?.label) || (name === 'email' ? 'אימייל' : name === 'createdAt' ? 'התקבל' : name) }))
+  const columns = (meta.columns ?? []).map((name) => ({ name, label: label(field(name)?.label) || (name === 'email' ? _('Email') : name === 'createdAt' ? _('Received') : name) }))
 
   const rows: Row[] = live.map((d) => {
     const latest = drafts.find((x) => x.id === d.id) ?? d
@@ -59,7 +61,7 @@ export async function ListView(props: ListViewServerProps) {
     const mine = editor || ((d.author?.id ?? d.author) === user?.id && !published)
     return {
       id: d.id,
-      title: String(latest[titleField] || 'ללא כותרת'),
+      title: String(latest[titleField] || _('(no title)')),
       slug: latest.slug ?? '',
       published,
       pending: published && latest._status === 'draft',
@@ -84,7 +86,7 @@ export async function ListView(props: ListViewServerProps) {
       rows={rows} columns={columns} counts={counts} status={status} search={search}
       page={found.page ?? 1} totalPages={found.totalPages} totalDocs={found.totalDocs}
       canCreate={Boolean(props.hasCreatePermission) && !meta.readOnly} canPublish={editor} canDelete={Boolean(props.hasDeletePermission)} isContent={isContent}
-      lang={i18n.language}
+      timeZone={getSite().timeZone}
     />
   )
 }

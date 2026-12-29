@@ -4,6 +4,7 @@ import { defaultsFor, newId, setPath } from '../lib/blocks'
 import type { FieldSchema } from '../lib/editor-types'
 import { api } from './api'
 import { MediaGrid, type MediaItem } from './MediaLibrary'
+import { useWords } from './useWords'
 
 type Change = (path: string, value: unknown) => void
 
@@ -13,6 +14,7 @@ export function Fields({ fields, value, onChange, prefix = '' }: { fields: Field
 }
 
 function FieldInput({ field: f, value, onChange }: { field: FieldSchema; value: unknown; onChange: (value: unknown, sub?: string) => void }) {
+  const _ = useWords()
   const id = useId()
   const hint = f.description ? <small id={`${id}-hint`}>{f.description}</small> : null
   const common = { id, 'aria-describedby': f.description ? `${id}-hint` : undefined, required: f.required }
@@ -34,7 +36,7 @@ function FieldInput({ field: f, value, onChange }: { field: FieldSchema; value: 
     case 'radio':
       return wrap(
         <select {...common} value={String(value ?? '')} onChange={(e) => onChange(e.target.value || null)}>
-          {!f.required && <option value="">ללא</option>}
+          {!f.required && <option value="">{_('None')}</option>}
           {f.options?.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>,
       )
@@ -51,13 +53,14 @@ function FieldInput({ field: f, value, onChange }: { field: FieldSchema; value: 
     case 'array':
       return <ArrayInput field={f} value={value} onChange={onChange} />
     case 'json':
-      return <p className="wn-hint">{f.label}: נערך ישירות בתוך העמוד. לוחצים על הטקסט ומתחילים לכתוב.</p>
+      return <p className="wn-hint">{_('{label}: edited on the page itself. Click the text and start typing.', { label: f.label ?? '' })}</p>
     default:
-      return <p className="wn-hint">השדה &quot;{f.label}&quot; ({f.type}) לא נתמך בעורך הבלוקים.</p>
+      return <p className="wn-hint">{_('The block editor does not support the field "{label}" ({type}).', { label: f.label ?? '', type: f.type })}</p>
   }
 }
 
 function ArrayInput({ field: f, value, onChange }: { field: FieldSchema; value: unknown; onChange: (value: unknown) => void }) {
+  const _ = useWords()
   const rows = (Array.isArray(value) ? value : []) as (Record<string, unknown> & { id: string })[]
   const swap = (i: number, j: number) => { const next = [...rows]; [next[i], next[j]] = [next[j], next[i]]; onChange(next) }
   const titleField = f.fields?.find((x) => x.type === 'text' || x.type === 'textarea')?.name
@@ -69,18 +72,19 @@ function ArrayInput({ field: f, value, onChange }: { field: FieldSchema; value: 
           <summary>{String((titleField && row[titleField]) || `${f.label} ${i + 1}`)}</summary>
           <Fields fields={f.fields ?? []} value={row} onChange={(path, v) => onChange(rows.map((r) => (r.id === row.id ? setPath(r, path, v) : r)))} />
           <div className="wn-actions wn-actions--show">
-            <button type="button" disabled={i === 0} onClick={() => swap(i, i - 1)}>למעלה</button>
-            <button type="button" disabled={i === rows.length - 1} onClick={() => swap(i, i + 1)}>למטה</button>
-            <button type="button" className="wn-danger" onClick={() => onChange(rows.filter((r) => r.id !== row.id))}>הסרה</button>
+            <button type="button" disabled={i === 0} onClick={() => swap(i, i - 1)}>{_('Move up|row')}</button>
+            <button type="button" disabled={i === rows.length - 1} onClick={() => swap(i, i + 1)}>{_('Move down|row')}</button>
+            <button type="button" className="wn-danger" onClick={() => onChange(rows.filter((r) => r.id !== row.id))}>{_('Remove')}</button>
           </div>
         </details>
       ))}
-      <button type="button" className="wn-btn wn-btn--outline" onClick={() => onChange([...rows, { ...defaultsFor(f.fields ?? []), id: newId() }])}>הוספה</button>
+      <button type="button" className="wn-btn wn-btn--outline" onClick={() => onChange([...rows, { ...defaultsFor(f.fields ?? []), id: newId() }])}>{_('Add')}</button>
     </div>
   )
 }
 
 function MediaInput({ field: f, value, onChange }: { field: FieldSchema; value: unknown; onChange: (value: unknown) => void }) {
+  const _ = useWords()
   const dialog = useRef<HTMLDialogElement>(null)
   const [open, setOpen] = useState(false)
   const current = value && typeof value === 'object' ? (value as MediaItem) : null
@@ -93,13 +97,13 @@ function MediaInput({ field: f, value, onChange }: { field: FieldSchema; value: 
         <img className="wn-thumb" src={current.sizes?.small?.url || current.url} alt={current.alt ?? ''} />
       )}
       <div className="wn-inline">
-        <button type="button" className="wn-btn wn-btn--outline" onClick={() => setOpen(true)}>{current ? 'החלפה' : 'בחירה מהמדיה'}</button>
-        {current && <button type="button" className="wn-link wn-danger" onClick={() => onChange(null)}>הסרה</button>}
+        <button type="button" className="wn-btn wn-btn--outline" onClick={() => setOpen(true)}>{current ? _('Replace') : _('Choose from media')}</button>
+        {current && <button type="button" className="wn-link wn-danger" onClick={() => onChange(null)}>{_('Remove')}</button>}
       </div>
       {f.description && <small>{f.description}</small>}
       {open && (
-        <dialog ref={dialog} className="wn-dialog" onClose={() => setOpen(false)} aria-label="בחירת תמונה">
-          <header><h2>בחירת תמונה</h2><button type="button" onClick={() => dialog.current?.close()} aria-label="סגירה">✕</button></header>
+        <dialog ref={dialog} className="wn-dialog" onClose={() => setOpen(false)} aria-label={_('Choose an image')}>
+          <header><h2>{_('Choose an image')}</h2><button type="button" onClick={() => dialog.current?.close()} aria-label={_('Close')}>✕</button></header>
           <MediaGrid imagesOnly activeId={current?.id} onPick={(m) => { if (m) { onChange(m); dialog.current?.close() } }} />
         </dialog>
       )}
@@ -110,6 +114,7 @@ function MediaInput({ field: f, value, onChange }: { field: FieldSchema; value: 
 type Related = { id: number | string; name?: string; title?: string; email?: string }
 
 function RelationInput({ field: f, value, onChange }: { field: FieldSchema; value: unknown; onChange: (value: unknown) => void }) {
+  const _ = useWords()
   const [options, setOptions] = useState<Related[]>([])
   const [adding, setAdding] = useState('')
   const [error, setError] = useState('')
@@ -124,7 +129,7 @@ function RelationInput({ field: f, value, onChange }: { field: FieldSchema; valu
     return (
       <div className="wn-field"><label htmlFor={id}>{f.label}</label>
         <select id={id} value={String(idOf(value) ?? '')} onChange={(e) => onChange(options.find((o) => String(o.id) === e.target.value) ?? null)}>
-          <option value="">ללא</option>{options.map((o) => <option key={o.id} value={o.id}>{text(o)}</option>)}
+          <option value="">{_('None')}</option>{options.map((o) => <option key={o.id} value={o.id}>{text(o)}</option>)}
         </select>{error && <small>{error}</small>}
       </div>
     )
@@ -136,11 +141,11 @@ function RelationInput({ field: f, value, onChange }: { field: FieldSchema; valu
       <span className="wn-label">{f.label}</span>
       <div className="wn-checks">
         {options.map((o) => <label key={o.id}><input type="checkbox" checked={chosen.includes(o.id)} onChange={(e) => onChange(byId(e.target.checked ? [...chosen, o.id] : chosen.filter((x) => x !== o.id)))} /> {text(o)}</label>)}
-        {options.length === 0 && !error && <small>עוד אין כאן פריטים.</small>}
+        {options.length === 0 && !error && <small>{_('There is nothing here yet.')}</small>}
       </div>
       {f.relationTo === 'categories' && (
         <div className="wn-inline">
-          <input value={adding} onChange={(e) => setAdding(e.target.value)} placeholder="קטגוריה חדשה" aria-label="קטגוריה חדשה" />
+          <input value={adding} onChange={(e) => setAdding(e.target.value)} placeholder={_('New category')} aria-label={_('New category')} />
           <button type="button" className="wn-btn wn-btn--outline" disabled={!adding.trim()} onClick={async () => {
             try {
               const { doc } = await api<{ doc: Related }>('/categories?depth=0', { method: 'POST', body: { name: adding.trim() } })
@@ -149,7 +154,7 @@ function RelationInput({ field: f, value, onChange }: { field: FieldSchema; valu
               setAdding('')
               setError('')
             } catch (e) { setError((e as Error).message) }
-          }}>הוספה</button>
+          }}>{_('Add')}</button>
         </div>
       )}
       {error && <small>{error}</small>}

@@ -11,13 +11,13 @@ import { defineModule } from '@word-next/core'
 
 export default defineModule({
   slug: 'reviews',
-  label: 'ביקורות',
-  description: 'מה המודול עושה, במשפט אחד.',
+  label: 'Reviews',
+  description: 'What the module does, in one sentence.',
   version: '0.1.0',
   defaultEnabled: false,
   collections: [],                                   // Payload collections of its own
-  settings: [{ name: 'key', label: 'מפתח', type: 'text' }], // becomes a settings screen
-  nav: [{ label: 'ביקורות', href: '/collections/reviews' }], // links in the side menu
+  settings: [{ name: 'key', label: 'Key', type: 'text' }], // becomes a settings screen
+  nav: [{ label: 'Reviews', href: '/collections/reviews' }], // links in the side menu
   on: {
     'content.published': async ({ collection, doc, req }) => {},
   },

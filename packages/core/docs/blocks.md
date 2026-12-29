@@ -15,16 +15,16 @@ import { defineBlock } from '@word-next/core'
 
 export default defineBlock({
   slug: 'price-table',
-  label: 'מחירון',          // shown in the block list
+  label: 'Price list',      // shown in the block list
   icon: '₪',
-  category: 'תוכן',         // מבנה, תוכן, or your own heading
+  category: 'Content',      // any heading you like
   fields: [
-    { name: 'title', label: 'כותרת', type: 'text', required: true, defaultValue: 'מחירון' },
+    { name: 'title', label: 'Title', type: 'text', required: true, defaultValue: 'Prices' },
     {
-      name: 'rows', label: 'שורות', type: 'array',
+      name: 'rows', label: 'Rows', type: 'array',
       fields: [
-        { name: 'name', label: 'שירות', type: 'text', required: true },
-        { name: 'price', label: 'מחיר', type: 'text', required: true },
+        { name: 'name', label: 'Service', type: 'text', required: true },
+        { name: 'price', label: 'Price', type: 'text', required: true },
       ],
     },
   ],
@@ -32,7 +32,17 @@ export default defineBlock({
 ```
 
 The editor's side panel supports: `text`, `email`, `textarea`, `number`, `date`, `checkbox`, `select`, `radio`, `upload`, `relationship`, `group`, `array`, and `json` for rich text.
-Give every field a Hebrew `label`. Give text fields a `defaultValue`, so a new block does not look empty.
+Give every field a `label`. Give text fields a `defaultValue`, so a new block does not look empty.
+
+### Languages
+
+The admin comes in English and Hebrew. A site's own labels can be plain text in the language its editors use. To cover both, write one per language:
+
+```ts
+{ name: 'title', label: { en: 'Title', he: 'כותרת' }, type: 'text', defaultValue: { en: 'Prices', he: 'מחירון' } }
+```
+
+A label follows the language each person picked for the admin. A default value follows the language of the site, set in `site.locale.ts`.
 
 ## index.tsx: how it looks
 
@@ -85,4 +95,4 @@ This code has full access to the database. **Always ask for published content on
 
 ## Shared values
 
-Text such as `{{מחיר בסיס}}` is replaced by the value from Settings before your component receives it. There is nothing to do in the block.
+Text such as `{{base price}}` is replaced by the value from Settings before your component receives it. There is nothing to do in the block.

@@ -3,15 +3,17 @@ import { admins, editors, loggedIn } from '../access'
 import type { ModuleDefinition } from '../define'
 import { refreshAfterGlobal } from '../fields'
 import { moduleSettingsSlug } from '../lib/modules'
+import { getSite } from '../lib/registry'
+import { all, words, type Text } from '../lib/words'
 
-const hex = (v: unknown) => !v || /^#[0-9a-f]{6}$/i.test(String(v)) || 'צבע בפורמט ‎#1a2b3c'
-const color = (name: string, label: string, defaultValue: string): Field => ({
+const hex = (v: unknown, { req }: { req: { i18n?: { language: string } } }) => !v || /^#[0-9a-f]{6}$/i.test(String(v)) || words(req.i18n?.language ?? 'en')('Write the color like this: #1a2b3c')
+const color = (name: string, label: Text, defaultValue: string): Field => ({
   name, label, type: 'text', defaultValue, validate: hex, admin: { components: { Field: '@word-next/core/admin/ColorField#ColorField' } },
 })
 
 export const settings: GlobalConfig = {
   slug: 'settings',
-  label: 'הגדרות',
+  label: all('Settings'),
   access: { read: loggedIn, update: admins },
   hooks: { afterChange: [refreshAfterGlobal] },
   fields: [
@@ -19,31 +21,31 @@ export const settings: GlobalConfig = {
       type: 'tabs',
       tabs: [
         {
-          label: 'כללי',
+          label: all('General'),
           fields: [
-            { name: 'siteName', label: 'שם האתר', type: 'text', required: true, defaultValue: 'האתר שלי' },
-            { name: 'tagline', label: 'תיאור קצר', type: 'text' },
-            { name: 'homepage', label: 'עמוד הבית', type: 'relationship', relationTo: 'pages' as never, admin: { description: 'ריק: עמוד הבית מציג את הפוסטים האחרונים' } },
-            { name: 'postsPerPage', label: 'פוסטים בעמוד', type: 'number', defaultValue: 9, min: 1, max: 50 },
-            { name: 'searchVisible', label: 'לאפשר לגוגל להציג את האתר', type: 'checkbox', defaultValue: true },
+            { name: 'siteName', label: all('Site name'), type: 'text', required: true, defaultValue: () => words(getSite().lang)('My site') },
+            { name: 'tagline', label: all('Tagline'), type: 'text' },
+            { name: 'homepage', label: all('Home page'), type: 'relationship', relationTo: 'pages' as never, admin: { description: all('Empty: the home page shows the latest posts') } },
+            { name: 'postsPerPage', label: all('Posts per page'), type: 'number', defaultValue: 9, min: 1, max: 50 },
+            { name: 'searchVisible', label: all('Let search engines show this site'), type: 'checkbox', defaultValue: true },
           ],
         },
         {
-          label: 'פרטי קשר',
+          label: all('Contact details'),
           fields: [
-            { name: 'phone', label: 'טלפון', type: 'text' },
-            { name: 'email', label: 'אימייל', type: 'email' },
-            { name: 'address', label: 'כתובת', type: 'text' },
-            { name: 'social', label: 'רשתות חברתיות', type: 'array', labels: { singular: 'רשת', plural: 'רשתות' }, fields: [{ name: 'label', label: 'שם', type: 'text', required: true }, { name: 'url', label: 'קישור', type: 'text', required: true }] },
+            { name: 'phone', label: all('Phone number'), type: 'text' },
+            { name: 'email', label: all('Email'), type: 'email' },
+            { name: 'address', label: all('Address'), type: 'text' },
+            { name: 'social', label: all('Social networks'), type: 'array', labels: { singular: all('Network'), plural: all('Networks') }, fields: [{ name: 'label', label: all('Name'), type: 'text', required: true }, { name: 'url', label: all('Link'), type: 'text', required: true }] },
           ],
         },
         {
-          label: 'ערכים משותפים',
-          description: 'מגדירים ערך פעם אחת, למשל מחיר, וכותבים אותו בכל טקסט באתר כך: {{שם הערך}}. שינוי כאן מתעדכן בכל העמודים.',
+          label: all('Shared values'),
+          description: all('Set a value once, such as a price, and write it in any text on the site like this: {{value name}}. A change here updates every page.'),
           fields: [
             {
-              name: 'values', label: 'ערכים', type: 'array', labels: { singular: 'ערך', plural: 'ערכים' },
-              fields: [{ type: 'row', fields: [{ name: 'key', label: 'שם', type: 'text', required: true }, { name: 'value', label: 'ערך', type: 'text', required: true }] }],
+              name: 'values', label: all('Values'), type: 'array', labels: { singular: all('Value'), plural: all('Values') },
+              fields: [{ type: 'row', fields: [{ name: 'key', label: all('Name'), type: 'text', required: true }, { name: 'value', label: all('Value'), type: 'text', required: true }] }],
             },
           ],
         },
@@ -54,27 +56,27 @@ export const settings: GlobalConfig = {
 
 export const appearance: GlobalConfig = {
   slug: 'appearance',
-  label: 'עיצוב האתר',
+  label: all('Site design'),
   access: { read: loggedIn, update: editors },
   hooks: { afterChange: [refreshAfterGlobal] },
   fields: [
-    { name: 'logo', label: 'לוגו', type: 'upload', relationTo: 'media' as never, admin: { description: 'ריק: שם האתר מוצג כטקסט' } },
+    { name: 'logo', label: all('Logo'), type: 'upload', relationTo: 'media' as never, admin: { description: all('Empty: the site name is shown as text') } },
     {
-      name: 'font', label: 'גופן', type: 'select', defaultValue: 'heebo', required: true,
-      options: [{ label: 'Heebo', value: 'heebo' }, { label: 'Assistant', value: 'assistant' }, { label: 'Rubik', value: 'rubik' }, { label: 'גופן המערכת', value: 'system' }],
+      name: 'font', label: all('Font'), type: 'select', defaultValue: 'heebo', required: true,
+      options: [{ label: 'Heebo', value: 'heebo' }, { label: 'Assistant', value: 'assistant' }, { label: 'Rubik', value: 'rubik' }, { label: all('System font'), value: 'system' }],
     },
-    color('primary', 'צבע ראשי', '#1d4ed8'),
-    color('text', 'צבע טקסט', '#1c1f26'),
-    color('background', 'צבע רקע', '#ffffff'),
-    color('surface', 'רקע אזורים מודגשים', '#f3f5f9'),
-    { name: 'radius', label: 'עיגול פינות', type: 'select', defaultValue: 'medium', required: true, options: [{ label: 'ישר', value: 'none' }, { label: 'בינוני', value: 'medium' }, { label: 'עגול', value: 'large' }] },
-    { name: 'footerText', label: 'טקסט בתחתית האתר', type: 'text' },
+    color('primary', all('Main color'), '#1d4ed8'),
+    color('text', all('Text color'), '#1c1f26'),
+    color('background', all('Background color'), '#ffffff'),
+    color('surface', all('Highlighted areas'), '#f3f5f9'),
+    { name: 'radius', label: all('Corners'), type: 'select', defaultValue: 'medium', required: true, options: [{ label: all('Square'), value: 'none' }, { label: all('Medium'), value: 'medium' }, { label: all('Round'), value: 'large' }] },
+    { name: 'footerText', label: all('Footer text'), type: 'text' },
   ],
 }
 
 export const moduleState: GlobalConfig = {
   slug: 'module-state',
-  label: 'מודולים',
+  label: all('Modules'),
   access: { read: loggedIn, update: admins },
   admin: { hidden: true },
   hooks: { afterChange: [refreshAfterGlobal] },

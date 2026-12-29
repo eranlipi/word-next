@@ -1,4 +1,6 @@
 export { defineBlock, defineContent, defineModule, defineSite } from './define'
 export type { BlockDefinition, BlockLoader, ContentDefinition, ModuleDefinition, SiteDefinition } from './define'
 export type { CoreEvents, EventHandlers } from './events'
+export { say } from './lib/words'
+export type { Text } from './lib/words'
 export { admins, anyone, editors, loggedIn } from './access'

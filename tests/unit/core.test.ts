@@ -5,6 +5,8 @@ import type { FieldSchema } from '../../packages/core/src/lib/editor-types'
 import { safeHref } from '../../packages/core/src/lib/href'
 import { slugify } from '../../packages/core/src/lib/slug'
 import { applyTokens, deepTokens, toSharedValues } from '../../packages/core/src/lib/tokens'
+import { he } from '../../packages/core/src/lib/he'
+import { pickDefaults, say, words } from '../../packages/core/src/lib/words'
 import { appearanceCSS } from '../../packages/core/src/site/appearance'
 
 test('slugs keep Hebrew and drop punctuation and niqqud', () => {
@@ -70,4 +72,31 @@ test('appearance values cannot break out of the stylesheet', () => {
   assert.ok(!css.includes('<'))
   assert.match(css, /--color-primary:#1d4ed8/)
   assert.match(appearanceCSS({ primary: '#ffe100' }), /--color-on-primary:#000000/)
+})
+
+test('texts: translated, filled in, and English when a language is missing', () => {
+  assert.equal(words('he')('Save'), 'שמירה')
+  assert.equal(words('en')('Published|status, plural'), 'Published')
+  assert.equal(words('fr')('Save'), 'Save')
+  assert.equal(words('en')('Search {plural}', { plural: 'Posts' }), 'Search posts')
+  assert.equal(words('en')('Search {plural}', { plural: 'FAQs' }), 'Search FAQs')
+  assert.equal(words('en')('{singular} published.', { singular: 'Page' }), 'Page published.')
+  assert.equal(words('en')('Select {name}', { name: '{plural} $& Dana' }), 'Select {plural} $& Dana')
+  assert.equal(say({ en: 'Price', he: 'מחיר' }, 'he'), 'מחיר')
+  assert.equal(say({ en: 'Price' }, 'he'), 'Price')
+})
+
+test('every translation keeps the values its English text has', () => {
+  const values = (t: string) => [...t.matchAll(/(?<!\{)\{(\w+)\}(?!\})/g)].map((m) => m[1]).sort()
+  for (const [en, translated] of Object.entries(he)) assert.deepEqual(values(translated), values(en), en)
+})
+
+test('sample text follows the site language, also inside rows', () => {
+  const [title, rows] = pickDefaults([
+    { name: 'title', defaultValue: { en: 'Hi', he: 'היי' } },
+    { name: 'rows', defaultValue: { en: [{ t: 'a' }], he: [{ t: 'א' }] }, fields: [{ name: 't', defaultValue: { en: 'x', he: 'ש' } }] },
+  ], 'he') as Record<string, any>[]
+  assert.equal(title.defaultValue, 'היי')
+  assert.deepEqual(rows.defaultValue, [{ t: 'א' }])
+  assert.equal(rows.fields[0].defaultValue, 'ש')
 })

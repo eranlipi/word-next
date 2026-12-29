@@ -45,7 +45,9 @@
     "./canvas": "./src/site/Canvas.tsx",
     "./admin/*": "./src/admin/*.tsx",
     "./admin.css": "./src/admin/admin.css",
-    "./canvas.css": "./src/site/canvas.css"
+    "./canvas.css": "./src/site/canvas.css",
+    "./proxy": "./src/proxy.ts",
+    "./words": "./src/lib/words.ts"
   },
   "dependencies": {
     "typescript": "5.9.3"

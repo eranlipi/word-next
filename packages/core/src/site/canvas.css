@@ -4,8 +4,8 @@
 .wn-block[data-selected] { outline: 2px solid #2271b1; outline-offset: -2px; }
 .wn-block [data-wn-field]:hover, .wn-block [data-wn-richtext]:hover { cursor: text; }
 .wn-block [contenteditable]:focus, .wn-block .tiptap:focus { outline: 1px dashed #2271b1; outline-offset: 4px; }
-.wn-block [data-wn-field]:empty::before { content: 'לחיצה לכתיבה'; opacity: .45; }
-.wn-block [data-wn-richtext]:empty::before { content: 'לחיצה לכתיבה'; opacity: .45; }
+.wn-block [data-wn-field]:empty::before { content: var(--wn-write); opacity: .45; }
+.wn-block [data-wn-richtext]:empty::before { content: var(--wn-write); opacity: .45; }
 .wn-toolbar { position: sticky; top: 8px; z-index: 50; display: flex; flex-wrap: wrap; width: fit-content; max-width: calc(100% - 16px); margin: -44px 8px 8px; background: #fff; color: #1e1e1e; border: 1px solid #1e1e1e; border-radius: 3px; font: 13px/1 system-ui, sans-serif; box-shadow: 0 2px 8px rgb(0 0 0 / .12); }
 .wn-toolbar > * { min-height: 34px; padding: 0 10px; border: 0; border-inline-end: 1px solid #ddd; background: none; color: inherit; font: inherit; display: inline-flex; align-items: center; cursor: pointer; }
 .wn-toolbar > *:last-child { border-inline-end: 0; }

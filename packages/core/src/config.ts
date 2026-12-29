@@ -2,6 +2,7 @@ import path from 'node:path'
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 import { s3Storage } from '@payloadcms/storage-s3'
+import { en } from '@payloadcms/translations/languages/en'
 import { he } from '@payloadcms/translations/languages/he'
 import { buildConfig } from 'payload'
 import sharp from 'sharp'
@@ -11,6 +12,7 @@ import type { SiteDefinition } from './define'
 import { registerHandlers } from './events'
 import { appearance, moduleSettings, moduleState, settings } from './globals'
 import { setSite } from './lib/registry'
+import { isRTL, pickDefaults, LANGUAGES } from './lib/words'
 
 const need = (name: string): string => {
   const value = process.env[name]
@@ -20,7 +22,13 @@ const need = (name: string): string => {
 }
 
 /** Builds the Payload config for one site. */
-export function createConfig(site: SiteDefinition, root: string) {
+export function createConfig(definition: SiteDefinition, root: string) {
+  const { lang } = definition
+  const site: SiteDefinition = {
+    ...definition,
+    dir: definition.dir ?? (isRTL(lang) ? 'rtl' : 'ltr'),
+    blocks: definition.blocks.map((b) => ({ ...b, fields: pickDefaults(b.fields, lang) })),
+  }
   setSite(site)
   const modules = site.modules ?? []
   registerHandlers(modules.filter((m) => m.on).map((m) => ({ module: m.slug, handlers: m.on! })))
@@ -48,7 +56,7 @@ export function createConfig(site: SiteDefinition, root: string) {
       blocksAsJSON: true,
     }),
     sharp,
-    i18n: { fallbackLanguage: 'he', supportedLanguages: { he } },
+    i18n: { fallbackLanguage: lang in LANGUAGES ? (lang as keyof typeof LANGUAGES) : 'en', supportedLanguages: { en, he } },
     // Editors have no use for the raw API tab.
     collections: collections.map((c) => ({ ...c, admin: { ...c.admin, hideAPIURL: true } })),
     globals: globals.map((g) => ({ ...g, admin: { ...g.admin, hideAPIURL: true } })),

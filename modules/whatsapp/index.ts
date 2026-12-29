@@ -2,12 +2,12 @@ import { defineModule } from '@word-next/core'
 
 export default defineModule({
   slug: 'whatsapp',
-  label: 'כפתור וואטסאפ',
-  description: 'כפתור קבוע בפינת האתר שפותח שיחת וואטסאפ. מופיע אחרי שמגדירים מספר.',
+  label: { en: 'WhatsApp button', he: 'כפתור וואטסאפ' },
+  description: { en: 'A fixed button in the corner of the site that opens a WhatsApp chat. It appears once you set a number.', he: 'כפתור קבוע בפינת האתר שפותח שיחת וואטסאפ. מופיע אחרי שמגדירים מספר.' },
   version: '0.1.0',
   defaultEnabled: false,
   settings: [
-    { name: 'phone', label: 'מספר טלפון', type: 'text', admin: { description: 'למשל 050-1234567' } },
-    { name: 'text', label: 'הודעה שמופיעה מראש', type: 'text' },
+    { name: 'phone', label: { en: 'Phone number', he: 'מספר טלפון' }, type: 'text', admin: { description: { en: 'With the country code, such as +44 20 7946 0000', he: 'למשל 050-1234567' } } },
+    { name: 'text', label: { en: 'Message filled in for the visitor', he: 'הודעה שמופיעה מראש' }, type: 'text' },
   ],
 })

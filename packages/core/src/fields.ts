@@ -2,6 +2,7 @@ import { APIError, type Block, type CollectionBeforeChangeHook, type CollectionA
 import { editorField } from './access'
 import { emit } from './events'
 import { slugify } from './lib/slug'
+import { all, words } from './lib/words'
 
 const fillSlug =
   (reserved: string[]): FieldHook =>
@@ -23,31 +24,31 @@ const fillSlug =
 
 export const slugField = (reserved: string[] = []): Field => ({
   name: 'slug',
-  label: 'כתובת',
+  label: all('URL'),
   type: 'text',
   unique: true,
   index: true,
-  admin: { position: 'sidebar', description: 'נוצרת לבד מהכותרת. אפשר לשנות.' },
+  admin: { position: 'sidebar', description: all('Created from the title. You can change it.') },
   hooks: { beforeValidate: [fillSlug(reserved)] },
 })
 
 export const seoField: Field = {
   name: 'seo',
-  label: 'קידום בגוגל',
+  label: all('Search engines'),
   type: 'group',
   fields: [
-    { name: 'title', label: 'כותרת בתוצאות החיפוש', type: 'text', admin: { description: 'ריק: כותרת העמוד' } },
-    { name: 'description', label: 'תיאור', type: 'textarea', admin: { description: 'עד 160 תווים' } },
-    { name: 'image', label: 'תמונת שיתוף', type: 'upload', relationTo: 'media' as never },
-    { name: 'noindex', label: 'להסתיר ממנועי חיפוש', type: 'checkbox', defaultValue: false },
+    { name: 'title', label: all('Title in search results'), type: 'text', admin: { description: all('Empty: the page title') } },
+    { name: 'description', label: all('Description'), type: 'textarea', admin: { description: all('Up to 160 characters') } },
+    { name: 'image', label: all('Sharing image'), type: 'upload', relationTo: 'media' as never },
+    { name: 'noindex', label: all('Hide from search engines'), type: 'checkbox', defaultValue: false },
   ],
 }
 
-export const layoutField = (blocks: Block[]): Field => ({ name: 'layout', label: 'תוכן', type: 'blocks', blocks })
+export const layoutField = (blocks: Block[]): Field => ({ name: 'layout', label: all('Content'), type: 'blocks', blocks })
 
 export const authorField: Field = {
   name: 'author',
-  label: 'מחבר',
+  label: all('Author|of a post'),
   type: 'relationship',
   relationTo: 'users' as never,
   defaultValue: ({ user }) => user?.id,
@@ -59,7 +60,7 @@ export const authorField: Field = {
 export const guardPublishing: CollectionBeforeChangeHook = ({ data, req, operation }) => {
   const role = (req.user as { role?: string } | null)?.role
   if (role === 'author') {
-    if (data._status === 'published') throw new APIError('רק עורך או מנהל יכולים לפרסם. אפשר לשמור כטיוטה.', 403, undefined, true)
+    if (data._status === 'published') throw new APIError(words(req.i18n.language)('Only an editor or a manager can publish. You can save a draft.'), 403, undefined, true)
     if (operation === 'create') data.author = req.user!.id
   }
   if (data._status === 'published' && !data.publishedAt) data.publishedAt = new Date().toISOString()

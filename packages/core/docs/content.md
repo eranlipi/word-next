@@ -13,13 +13,13 @@ import { defineContent } from '@word-next/core'
 
 export default defineContent({
   slug: 'projects',
-  singular: 'פרויקט',
-  plural: 'פרויקטים',
+  singular: 'Project',
+  plural: 'Projects',
   path: 'projects',   // gives /projects and /projects/<slug>
   fields: [
-    { name: 'excerpt', label: 'תקציר', type: 'textarea' },
-    { name: 'image', label: 'תמונה ראשית', type: 'upload', relationTo: 'media' as never },
-    { name: 'year', label: 'שנה', type: 'number' },
+    { name: 'excerpt', label: 'Excerpt', type: 'textarea' },
+    { name: 'image', label: 'Main image', type: 'upload', relationTo: 'media' as never },
+    { name: 'year', label: 'Year', type: 'number' },
   ],
 })
 ```

@@ -293,6 +293,14 @@ test('admin and site fit a phone', async ({ browser }) => {
   await context.close()
 })
 
+test('the admin opens in the language of the site, whatever the browser prefers', async ({ browser }) => {
+  const context = await browser.newContext({ locale: 'en-US' })
+  const visitor = await context.newPage()
+  await visitor.goto('/admin/login')
+  await expect(visitor.locator('html')).toHaveAttribute('lang', 'he')
+  await context.close()
+})
+
 test('a signed-in write from another site is refused', async () => {
   const res = await page.request.post('/api/globals/settings', { headers: { Origin: 'https://evil.example' }, data: { siteName: 'פרוץ' } })
   expect(res.status()).toBe(403)

@@ -20,6 +20,8 @@ Fixed interface words ("menu", "send") go in `theme/strings.ts`. `npm run check`
 
 Start new pieces with the generator: `npx wn add block|content|module <name>`.
 
+The site's language is in `site.locale.ts`. Write labels, sample text and `theme/strings.ts` in that language.
+
 ## Do not
 
 - Do not edit `@word-next/core` inside `node_modules`. It is shared by all sites and an update overwrites it. Change it in the word-next repository.

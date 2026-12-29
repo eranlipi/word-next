@@ -4,13 +4,15 @@ import { useRouter } from 'next/navigation'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { cloneWithNewIds, defaultsFor, moveBlock, newId, setPath, toSaved } from '../lib/blocks'
 import type { BlockData, BlockSchema, FieldSchema, FromCanvas, ToCanvas } from '../lib/editor-types'
-import { api, shortDate } from './api'
+import { isRTL, shortDate } from '../lib/words'
+import { api } from './api'
 import { Fields } from './EditorFields'
+import { useWords } from './useWords'
 
 type Props = {
   collection: string; labels: { singular: string; plural: string }; id: number | string | null
   doc: Record<string, unknown>; layout: BlockData[]; fields: FieldSchema[]; blocks: BlockSchema[]; allLabels: Record<string, string>
-  published: boolean; liveURL: string | null; pathPrefix: string; canEdit: boolean; canPublish: boolean
+  published: boolean; liveURL: string | null; pathPrefix: string; canEdit: boolean; canPublish: boolean; timeZone?: string
 }
 type State = { title: string; layout: BlockData[]; meta: Record<string, unknown> }
 type Width = 'full' | 'tablet' | 'phone'
@@ -20,6 +22,7 @@ type Note = { text: string; bad?: boolean; link?: string }
 let carried: { id: number | string; note: Note; at: number } | null = null
 
 export function BlockEditor(p: Props) {
+  const _ = useWords()
   const router = useRouter()
   const frame = useRef<HTMLIFrameElement>(null)
   const list = `/admin/collections/${p.collection}`
@@ -111,14 +114,14 @@ export function BlockEditor(p: Props) {
   const save = useCallback(async (status: 'draft' | 'published'): Promise<{ id: number | string; slug?: string } | null> => {
     if (!p.canEdit) return null
     const s = current.current
-    if (!s.title.trim()) { setNote({ text: 'חסרה כותרת.', bad: true }); return null }
+    if (!s.title.trim()) { setNote({ text: _('Add a title before saving.'), bad: true }); return null }
     setBusy(true)
     setNote(null)
     try {
       // Someone else may have saved this page since it was opened here.
       if (p.id && updatedAt.current) {
         const now = await api<{ updatedAt: string }>(`/${p.collection}/${p.id}?draft=true&depth=0`)
-        if (now.updatedAt !== updatedAt.current && !window.confirm('מישהו אחר שמר את העמוד מאז שפתחת אותו. לשמור בכל זאת? השינויים שלו יישארו בהיסטוריית הגרסאות.')) return null
+        if (now.updatedAt !== updatedAt.current && !window.confirm(_('Someone else saved this page after you opened it. Save anyway? Their changes stay in the version history.'))) return null
       }
       const layout = s.layout.map((b) => toSaved(b, p.blocks.find((x) => x.slug === b.blockType)?.fields ?? []))
       const body = { ...toSaved(s.meta, p.fields), title: s.title.trim(), layout, _status: status }
@@ -131,8 +134,8 @@ export function BlockEditor(p: Props) {
       const url = doc.slug ? `${p.pathPrefix}${doc.slug}` : null
       if (status === 'published') { setPublished(true); setLiveURL(url) }
       const message: Note = status === 'published'
-        ? { text: published ? `ה${p.labels.singular} עודכן באתר.` : `ה${p.labels.singular} פורסם.`, link: url ?? undefined }
-        : { text: published ? 'השינויים נשמרו כטיוטה. באתר עדיין מוצגת הגרסה שפורסמה.' : 'הטיוטה נשמרה.' }
+        ? { text: _(published ? '{singular} updated on the site.' : '{singular} published.', { singular: p.labels.singular }), link: url ?? undefined }
+        : { text: published ? _('Changes saved as a draft. The site still shows the published version.') : _('Draft saved.') }
       setNote(message)
       if (!p.id) {
         setDirty(false)
@@ -147,17 +150,17 @@ export function BlockEditor(p: Props) {
     } finally {
       setBusy(false)
     }
-  }, [list, p, published, router])
+  }, [_, list, p, published, router])
 
   const unpublish = async () => {
-    if (!window.confirm('להוריד מהאתר ולהחזיר לטיוטה?')) return
+    if (!window.confirm(_('Take this off the site and turn it back into a draft?'))) return
     setBusy(true)
     try {
       const { doc } = await api<{ doc: { updatedAt: string } }>(`/${p.collection}/${p.id}?depth=0`, { method: 'PATCH', body: { _status: 'draft' } })
       updatedAt.current = doc.updatedAt
       setPublished(false)
       setLiveURL(null)
-      setNote({ text: 'ירד מהאתר ונשמר כטיוטה.' })
+      setNote({ text: _('Taken off the site and saved as a draft.') })
     } catch (e) { setNote({ text: (e as Error).message, bad: true }) } finally { setBusy(false) }
   }
 
@@ -170,9 +173,9 @@ export function BlockEditor(p: Props) {
   }
 
   const push = useCallback(() => {
-    const msg: ToCanvas = { type: 'wn:state', blocks: current.current.layout, selected, labels: p.allLabels }
+    const msg: ToCanvas = { type: 'wn:state', blocks: current.current.layout, selected, labels: p.allLabels, lang: _.lang }
     frame.current?.contentWindow?.postMessage(msg, window.location.origin)
-  }, [p.allLabels, selected])
+  }, [_, p.allLabels, selected])
   useEffect(push, [push, state.layout])
 
   const saveRef = useRef(save)
@@ -210,46 +213,46 @@ export function BlockEditor(p: Props) {
   const block = state.layout.find((b) => b.id === selected)
   const schema = block && p.blocks.find((b) => b.slug === block.blockType)
   const groups = useMemo(() => {
-    const term = search.trim()
+    const term = search.trim().toLowerCase()
     const out = new Map<string, BlockSchema[]>()
-    for (const b of p.blocks) if (!term || b.label.includes(term)) out.set(b.category, [...(out.get(b.category) ?? []), b])
+    for (const b of p.blocks) if (!term || b.label.toLowerCase().includes(term)) out.set(b.category, [...(out.get(b.category) ?? []), b])
     return [...out]
   }, [p.blocks, search])
-  const leave = (e: React.MouseEvent) => { if (dirty && !window.confirm('יש שינויים שלא נשמרו. לצאת בכל זאת?')) e.preventDefault() }
+  const leave = (e: React.MouseEvent) => { if (dirty && !window.confirm(_('You have unsaved changes. Leave anyway?'))) e.preventDefault() }
 
   return (
     <div className="wn-editor">
       <header className="wn-editor__bar">
-        <Link href={list} onClick={leave} className="wn-editor__back" aria-label={`חזרה ל${p.labels.plural}`}>› {p.labels.plural}</Link>
+        <Link href={list} onClick={leave} className="wn-editor__back" aria-label={_('Back to {plural}', { plural: p.labels.plural })}>{isRTL(_.lang) ? '›' : '‹'} {p.labels.plural}</Link>
         <div className="wn-editor__tools">
-          <button type="button" aria-pressed={panel === 'blocks'} onClick={() => setPanel(panel === 'blocks' ? null : 'blocks')} disabled={!p.canEdit}>+ בלוקים</button>
-          <button type="button" aria-pressed={panel === 'outline'} onClick={() => setPanel(panel === 'outline' ? null : 'outline')}>☰ מבנה</button>
-          <button type="button" onClick={() => travel('undo')} disabled={!history.current.past.length} aria-label="ביטול הפעולה האחרונה">↶</button>
-          <button type="button" onClick={() => travel('redo')} disabled={!history.current.future.length} aria-label="ביצוע מחדש">↷</button>
+          <button type="button" aria-pressed={panel === 'blocks'} onClick={() => setPanel(panel === 'blocks' ? null : 'blocks')} disabled={!p.canEdit}>+ {_('Blocks')}</button>
+          <button type="button" aria-pressed={panel === 'outline'} onClick={() => setPanel(panel === 'outline' ? null : 'outline')}>☰ {_('Outline')}</button>
+          <button type="button" onClick={() => travel('undo')} disabled={!history.current.past.length} aria-label={_('Undo')}>↶</button>
+          <button type="button" onClick={() => travel('redo')} disabled={!history.current.future.length} aria-label={_('Redo')}>↷</button>
         </div>
-        <span className="wn-editor__state">{!p.canEdit ? 'לקריאה בלבד' : busy ? 'שומר…' : dirty ? 'יש שינויים שלא נשמרו' : p.id ? (published ? 'מפורסם' : 'טיוטה') : 'חדש'}</span>
+        <span className="wn-editor__state">{!p.canEdit ? _('Read only') : busy ? _('Saving…') : dirty ? _('Unsaved changes') : p.id ? (published ? _('Published') : _('Draft')) : _('New')}</span>
         <div className="wn-editor__tools">
-          <span className="wn-editor__widths" role="group" aria-label="רוחב התצוגה">
-            {([['full', 'מחשב'], ['tablet', 'טאבלט'], ['phone', 'נייד']] as [Width, string][]).map(([w, text]) => <button key={w} type="button" aria-pressed={width === w} onClick={() => setWidth(w)}>{text}</button>)}
+          <span className="wn-editor__widths" role="group" aria-label={_('Preview width')}>
+            {([['full', _('Desktop')], ['tablet', _('Tablet')], ['phone', _('Phone')]] as [Width, string][]).map(([w, text]) => <button key={w} type="button" aria-pressed={width === w} onClick={() => setWidth(w)}>{text}</button>)}
           </span>
-          {p.canEdit && <button type="button" onClick={() => void save('draft')} disabled={busy}>שמירת טיוטה</button>}
-          {p.canEdit && <button type="button" onClick={() => void preview()} disabled={busy}>תצוגה מקדימה</button>}
-          {p.canEdit && p.canPublish && <button type="button" className="wn-btn" onClick={() => void save('published')} disabled={busy}>{published ? 'עדכון' : 'פרסום'}</button>}
-          <button type="button" aria-pressed={sidebar} onClick={() => setSidebar(!sidebar)}>הגדרות</button>
+          {p.canEdit && <button type="button" onClick={() => void save('draft')} disabled={busy}>{_('Save draft')}</button>}
+          {p.canEdit && <button type="button" onClick={() => void preview()} disabled={busy}>{_('Preview')}</button>}
+          {p.canEdit && p.canPublish && <button type="button" className="wn-btn" onClick={() => void save('published')} disabled={busy}>{published ? _('Update') : _('Publish')}</button>}
+          <button type="button" aria-pressed={sidebar} onClick={() => setSidebar(!sidebar)}>{_('Settings')}</button>
         </div>
       </header>
 
       {note && (
         <p className="wn-notice wn-editor__note" data-bad={note.bad || undefined} role="status">
-          {note.text} {note.link && <a href={note.link} target="_blank" rel="noreferrer">לצפייה באתר</a>}
-          <button type="button" onClick={() => setNote(null)} aria-label="סגירת ההודעה">✕</button>
+          {note.text} {note.link && <a href={note.link} target="_blank" rel="noreferrer">{_('View site')}</a>}
+          <button type="button" onClick={() => setNote(null)} aria-label={_('Close message')}>✕</button>
         </p>
       )}
 
       <div className="wn-editor__body">
         {panel === 'blocks' && p.canEdit && (
-          <aside className="wn-editor__blocks" aria-label="הוספת בלוק">
-            <input type="search" placeholder="חיפוש בלוק" aria-label="חיפוש בלוק" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <aside className="wn-editor__blocks" aria-label={_('Add a block')}>
+            <input type="search" placeholder={_('Search blocks')} aria-label={_('Search blocks')} value={search} onChange={(e) => setSearch(e.target.value)} />
             {groups.map(([name, items]) => (
               <section key={name}>
                 <h2>{name}</h2>
@@ -262,40 +265,40 @@ export function BlockEditor(p: Props) {
                 </div>
               </section>
             ))}
-            {groups.length === 0 && <p className="wn-hint">לא נמצא בלוק כזה.</p>}
+            {groups.length === 0 && <p className="wn-hint">{_('No block matches.')}</p>}
           </aside>
         )}
         {panel === 'outline' && (
-          <aside className="wn-editor__blocks" aria-label="מבנה העמוד">
-            <h2>מבנה העמוד</h2>
+          <aside className="wn-editor__blocks" aria-label={_('Page outline')}>
+            <h2>{_('Page outline')}</h2>
             <ol className="wn-outline">
               {state.layout.map((b) => <li key={b.id}><button type="button" data-current={b.id === selected || undefined} onClick={() => select(b.id)}>{p.allLabels[b.blockType] ?? b.blockType}</button></li>)}
             </ol>
-            {state.layout.length === 0 && <p className="wn-hint">עוד אין בלוקים.</p>}
+            {state.layout.length === 0 && <p className="wn-hint">{_('No blocks yet.')}</p>}
           </aside>
         )}
 
         <main className="wn-editor__stage">
-          <input className="wn-editor__title" placeholder="הוספת כותרת" aria-label="כותרת" value={state.title} readOnly={!p.canEdit} onChange={(e) => change('title', (s) => ({ ...s, title: e.target.value }))} />
-          <iframe ref={frame} src="/editor-canvas" title="העמוד" data-width={width} />
+          <input className="wn-editor__title" placeholder={_('Add a title')} aria-label={_('Title')} value={state.title} readOnly={!p.canEdit} onChange={(e) => change('title', (s) => ({ ...s, title: e.target.value }))} />
+          <iframe ref={frame} src="/editor-canvas" title={_('The page')} data-width={width} />
         </main>
 
         {sidebar && (
-          <aside className="wn-editor__side" aria-label="הגדרות">
+          <aside className="wn-editor__side" aria-label={_('Settings')}>
             <div className="wn-tabs" role="tablist">
               <button type="button" role="tab" aria-selected={tab === 'doc'} onClick={() => setTab('doc')}>{p.labels.singular}</button>
-              <button type="button" role="tab" aria-selected={tab === 'block'} onClick={() => setTab('block')}>בלוק</button>
+              <button type="button" role="tab" aria-selected={tab === 'block'} onClick={() => setTab('block')}>{_('Block')}</button>
             </div>
             {tab === 'doc' ? (
               <fieldset disabled={!p.canEdit} className="wn-form">
                 <dl className="wn-facts">
-                  <div><dt>מצב</dt><dd>{published ? 'מפורסם' : 'טיוטה'}</dd></div>
-                  {Boolean(p.doc.updatedAt) && <div><dt>עודכן</dt><dd>{shortDate(updatedAt.current)}</dd></div>}
+                  <div><dt>{_('Status')}</dt><dd>{published ? _('Published') : _('Draft')}</dd></div>
+                  {Boolean(p.doc.updatedAt) && <div><dt>{_('Updated')}</dt><dd>{shortDate(updatedAt.current, _.lang, p.timeZone)}</dd></div>}
                 </dl>
                 <div className="wn-actions wn-actions--show">
-                  {liveURL && <a href={liveURL} target="_blank" rel="noreferrer">לצפייה באתר</a>}
-                  {p.id && <Link href={`${list}/${p.id}/versions`} onClick={leave}>גרסאות קודמות</Link>}
-                  {published && p.canPublish && <button type="button" className="wn-danger" onClick={() => void unpublish()}>העברה לטיוטה</button>}
+                  {liveURL && <a href={liveURL} target="_blank" rel="noreferrer">{_('View site')}</a>}
+                  {p.id && <Link href={`${list}/${p.id}/versions`} onClick={leave}>{_('Older versions')}</Link>}
+                  {published && p.canPublish && <button type="button" className="wn-danger" onClick={() => void unpublish()}>{_('Move to draft')}</button>}
                 </div>
                 <Fields fields={p.fields} value={state.meta} onChange={(path, v) => change(`meta.${path}`, (s) => ({ ...s, meta: setPath(s.meta, path, v) }))} />
               </fieldset>
@@ -304,7 +307,7 @@ export function BlockEditor(p: Props) {
                 <h2>{schema.icon} {schema.label}</h2>
                 <Fields fields={schema.fields} value={block} onChange={(path, v) => setField(block.id, path, v)} />
               </fieldset>
-            ) : <p className="wn-hint wn-pad">{block ? 'הבלוק הזה שייך למודול כבוי. הוא לא מוצג באתר.' : 'לוחצים על בלוק בעמוד כדי לערוך אותו.'}</p>}
+            ) : <p className="wn-hint wn-pad">{block ? _('This block belongs to a module that is off, so visitors do not see it.') : _('Click a block on the page to edit it.')}</p>}
           </aside>
         )}
       </div>

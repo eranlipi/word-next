@@ -7,6 +7,7 @@ import type { SiteDefinition } from '../define'
 import { getModuleState, moduleSettingsSlug } from '../lib/modules'
 import { getSite } from '../lib/registry'
 import { toSharedValues, type SharedValues } from '../lib/tokens'
+import { say, words } from '../lib/words'
 import { pathOf } from './paths'
 
 export { pathOf } from './paths'
@@ -87,7 +88,7 @@ export const resolveRoute = cache(async (joined: string): Promise<Route | null> 
   const { site, settings } = await getContext()
   const parts = joined ? joined.split('/') : []
   const limit = Number(settings.postsPerPage) || 9
-  const blog = { slug: 'posts', path: site.blogPath, plural: 'בלוג' }
+  const blog = { slug: 'posts', path: site.blogPath, plural: words(site.lang)('Blog') }
 
   if (parts.length === 0) {
     const home = settings.homepage as { id: number } | number | null | undefined
@@ -113,7 +114,7 @@ export const resolveRoute = cache(async (joined: string): Promise<Route | null> 
     if (page) {
       const list = await listDocs(type.slug, { limit, page })
       if (page > 1 && !list.docs.length) return null
-      return { kind: 'archive', archive: { title: type.plural, collection: type.slug, path: type.path, ...list } }
+      return { kind: 'archive', archive: { title: say(type.plural, site.lang), collection: type.slug, path: type.path, ...list } }
     }
     if (rest.length !== 1) return null
     const doc = await findBySlug(type.slug, rest[0])

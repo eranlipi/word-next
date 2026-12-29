@@ -8,12 +8,30 @@ jobs:
   package:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      db:
+        image: postgres:17-alpine
+        env: { POSTGRES_USER: wordnext, POSTGRES_PASSWORD: wordnext, POSTGRES_DB: wordnext_test }
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U wordnext" --health-interval 2s --health-retries 30
+    env:
+      DATABASE_URL: postgres://wordnext:wordnext@localhost:5432/wordnext_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - name: Create and build a site from the npm packages
-        run: bash scripts/test-package.sh
+      - name: Create and build an English site from the npm packages
+        run: bash scripts/test-package.sh "$RUNNER_TEMP/packages"
+      - name: Set it up and test it in the browser
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          (cd "$RUNNER_TEMP/packages/my-site" && npm run setup && (npm start &))
+          npx --yes wait-on -t 60000 http://localhost:3000
+          npx playwright test english
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: english-results, path: test-results, if-no-files-found: ignore }
 
   test:
     runs-on: ubuntu-latest

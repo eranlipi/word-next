@@ -4,17 +4,28 @@ import { sync } from './sync.mjs'
 
 const pascal = (s) => s.replace(/(^|-)(\w)/g, (_, __, c) => c.toUpperCase())
 
-const block = (name) => ({
+// New files get their labels in the site's own language.
+const TEXTS = {
+  en: { category: 'Content', title: 'Title', text: 'Text', excerpt: 'Excerpt', image: 'Main image', describe: 'What the module does, in one sentence.', published: 'Published', shown: 'the name editors see', one: 'the name of one', many: 'the name of several' },
+  he: { category: '${t.category}', title: 'כותרת', text: 'טקסט', excerpt: 'תקציר', image: 'תמונה ראשית', describe: 'מה המודול עושה, במשפט אחד.', published: 'פורסם', shown: 'השם שהעורך רואה, בעברית', one: 'בעברית, ביחיד', many: 'בעברית, ברבים' },
+}
+const textsFor = (root) => {
+  const file = path.join(root, 'site.locale.ts')
+  const lang = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').match(/lang\b[^=]*= '(\w+)'/)?.[1] : undefined
+  return TEXTS[lang] ?? TEXTS.en
+}
+
+const block = (name, t) => ({
   'fields.ts': `import { defineBlock } from '@word-next/core'
 
 export default defineBlock({
   slug: '${name}',
-  label: '${name}', // השם שהעורך רואה, בעברית
+  label: '${name}', // ${t.shown}
   icon: '▦',
-  category: 'תוכן',
+  category: '${t.category}',
   fields: [
-    { name: 'title', label: 'כותרת', type: 'text', required: true, defaultValue: 'כותרת' },
-    { name: 'text', label: 'טקסט', type: 'textarea' },
+    { name: 'title', label: '${t.title}', type: 'text', required: true, defaultValue: '${t.title}' },
+    { name: 'text', label: '${t.text}', type: 'textarea' },
   ],
 })
 `,
@@ -31,31 +42,31 @@ export default function ${pascal(name)}({ title, text }: { title?: string; text?
 `,
 })
 
-const content = (name) => `import { defineContent } from '@word-next/core'
+const content = (name, t) => `import { defineContent } from '@word-next/core'
 
 export default defineContent({
   slug: '${name}',
-  singular: '${name}', // בעברית, ביחיד
-  plural: '${name}', // בעברית, ברבים
+  singular: '${name}', // ${t.one}
+  plural: '${name}', // ${t.many}
   path: '${name}',
   fields: [
-    { name: 'excerpt', label: 'תקציר', type: 'textarea' },
-    { name: 'image', label: 'תמונה ראשית', type: 'upload', relationTo: 'media' as never },
+    { name: 'excerpt', label: '${t.excerpt}', type: 'textarea' },
+    { name: 'image', label: '${t.image}', type: 'upload', relationTo: 'media' as never },
   ],
 })
 `
 
-const moduleFile = (name) => `import { defineModule } from '@word-next/core'
+const moduleFile = (name, t) => `import { defineModule } from '@word-next/core'
 
 export default defineModule({
   slug: '${name}',
-  label: '${name}', // בעברית
-  description: 'מה המודול עושה, במשפט אחד.',
+  label: '${name}', // ${t.shown}
+  description: '${t.describe}',
   version: '0.1.0',
   defaultEnabled: false,
   on: {
     'content.published': ({ doc, req }) => {
-      req.payload.logger.info(\`פורסם: \${doc.title}\`)
+      req.payload.logger.info(\`${t.published}: \${doc.title}\`)
     },
   },
 })
@@ -70,14 +81,15 @@ export async function add([kind, name], root = process.cwd()) {
   const target = path.join(root, kind === 'block' ? `blocks/${name}` : kind === 'content' ? `content/${name}.ts` : `modules/${name}`)
   if (fs.existsSync(target)) throw new Error(`${path.relative(root, target)} already exists.`)
 
-  if (kind === 'content') fs.writeFileSync(target, content(name))
+  const t = textsFor(root)
+  if (kind === 'content') fs.writeFileSync(target, content(name, t))
   else {
     fs.mkdirSync(target, { recursive: true })
-    for (const [file, body] of Object.entries(kind === 'block' ? block(name) : { 'index.ts': moduleFile(name) })) fs.writeFileSync(path.join(target, file), body)
+    for (const [file, body] of Object.entries(kind === 'block' ? block(name, t) : { 'index.ts': moduleFile(name, t) })) fs.writeFileSync(path.join(target, file), body)
   }
   console.log(`✔ Created ${path.relative(root, target)}`)
   sync(root)
   if (kind === 'block') console.log('\nNext: edit the fields and the component. No database change is needed for blocks.')
-  if (kind === 'content') console.log('\nNext: set the Hebrew names and fields, then:\n  npm run db:change -- add-' + name + '\n  npm run db:migrate')
+  if (kind === 'content') console.log('\nNext: set the names and fields, then:\n  npm run db:change -- add-' + name + '\n  npm run db:migrate')
   if (kind === 'module') console.log('\nNext: edit the module. If it has collections or settings, run npm run db:change and npm run db:migrate.')
 }

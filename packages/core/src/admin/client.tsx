@@ -1,9 +1,11 @@
 'use client'
-import { useAuth, useConfig } from '@payloadcms/ui'
+import { useAuth, useConfig, useTranslation } from '@payloadcms/ui'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import React, { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { isRTL, LANGUAGES, type Lang } from '../lib/words'
+import { useWords } from './useWords'
 
 export type MenuEntry = { icon: string; label: string; href: string; separated?: boolean; children?: { label: string; href: string }[] }
 
@@ -25,6 +27,7 @@ const Glyph = ({ name }: { name: string }) => (
 )
 
 export function SideMenu({ entries }: { entries: MenuEntry[] }) {
+  const _ = useWords()
   const pathname = usePathname()
   const [folded, setFolded] = useState(false)
   const [open, setOpen] = useState(false)
@@ -41,8 +44,8 @@ export function SideMenu({ entries }: { entries: MenuEntry[] }) {
   return (
     <>
       {/* On phones the button sits in the top bar, outside the frame this menu lives in. */}
-      {ready && createPortal(<button type="button" className="wn-burger" aria-expanded={open} aria-controls="wn-side" onClick={() => setOpen(!open)}>☰ תפריט</button>, document.body)}
-      <nav id="wn-side" className="wn-side" data-open={open || undefined} aria-label="ניהול האתר">
+      {ready && createPortal(<button type="button" className="wn-burger" aria-expanded={open} aria-controls="wn-side" onClick={() => setOpen(!open)}>☰ {_('Menu')}</button>, document.body)}
+      <nav id="wn-side" className="wn-side" data-open={open || undefined} aria-label={_('Site management')}>
         <ul>
           {entries.map((e) => {
             const active = isActive(e)
@@ -59,15 +62,24 @@ export function SideMenu({ entries }: { entries: MenuEntry[] }) {
           })}
         </ul>
         <button type="button" className="wn-fold" onClick={() => { const next = !folded; setFolded(next); window.localStorage.setItem('wn-menu', next ? 'folded' : 'full') }}>
-          <span aria-hidden="true">{folded ? '◂' : '▸'}</span><span>{folded ? 'פתיחת התפריט' : 'צמצום התפריט'}</span>
+          <span aria-hidden="true">{folded === isRTL(_.lang) ? '◂' : '▸'}</span><span>{folded ? _('Expand menu') : _('Collapse menu')}</span>
         </button>
       </nav>
     </>
   )
 }
 
+/** Switches the admin's language for this person only. The site itself does not change. */
+export function LanguageLinks() {
+  const { i18n, switchLanguage } = useTranslation()
+  return Object.entries(LANGUAGES).filter(([code]) => code !== i18n.language).map(([code, name]) => (
+    <button key={code} type="button" lang={code} onClick={async () => { await switchLanguage?.(code as Lang); window.location.reload() }}>{name}</button>
+  ))
+}
+
 export function LogoutLink() {
+  const _ = useWords()
   const { logOut } = useAuth()
   const { config } = useConfig()
-  return <button type="button" onClick={async () => { await logOut(); window.location.assign(`${config.routes.admin}/login`) }}>יציאה</button>
+  return <button type="button" onClick={async () => { await logOut(); window.location.assign(`${config.routes.admin}/login`) }}>{_('Log out')}</button>
 }

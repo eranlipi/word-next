@@ -1,12 +1,13 @@
 import type { CollectionConfig, Field } from 'payload'
 import { editors, loggedIn, ownDraftsOrEditor, publishedOrLoggedIn } from '../access'
 import type { ContentDefinition, SiteDefinition } from '../define'
+import { all, type Text } from '../lib/words'
 import { afterContentChange, afterContentDelete, authorField, guardPublishing, layoutField, seoField, slugField } from '../fields'
 
 const LIST = '@word-next/core/admin/ListView#ListView'
 const EDITOR = '@word-next/core/admin/EditorView#EditorView'
 
-type Options = { slug: string; singular: string; plural: string; path: string; site: SiteDefinition; fields?: Field[]; authorsCanCreate: boolean; reserved?: string[]; columns: string[] }
+type Options = { slug: string; singular: Text; plural: Text; path: string; site: SiteDefinition; fields?: Field[]; authorsCanCreate: boolean; reserved?: string[]; columns: string[] }
 
 function contentCollection(o: Options): CollectionConfig {
   return {
@@ -30,10 +31,10 @@ function contentCollection(o: Options): CollectionConfig {
     custom: { wn: { kind: 'content', path: o.path, columns: o.columns } },
     hooks: { beforeChange: [guardPublishing], afterChange: [afterContentChange], afterDelete: [afterContentDelete] },
     fields: [
-      { name: 'title', label: 'כותרת', type: 'text', required: true },
+      { name: 'title', label: all('Title'), type: 'text', required: true },
       layoutField(o.site.blocks),
       slugField(o.reserved),
-      { name: 'publishedAt', label: 'תאריך פרסום', type: 'date', admin: { position: 'sidebar' } },
+      { name: 'publishedAt', label: all('Publish date'), type: 'date', admin: { position: 'sidebar' } },
       authorField,
       ...(o.fields ?? []),
       seoField,
@@ -43,18 +44,18 @@ function contentCollection(o: Options): CollectionConfig {
 
 export const postsCollection = (site: SiteDefinition) =>
   contentCollection({
-    slug: 'posts', singular: 'פוסט', plural: 'פוסטים', path: site.blogPath, site, authorsCanCreate: true, columns: ['author', 'categories'],
+    slug: 'posts', singular: all('Post'), plural: all('Posts'), path: site.blogPath, site, authorsCanCreate: true, columns: ['author', 'categories'],
     reserved: ['page', 'category'],
     fields: [
-      { name: 'categories', label: 'קטגוריות', type: 'relationship', relationTo: 'categories' as never, hasMany: true },
-      { name: 'excerpt', label: 'תקציר', type: 'textarea' },
-      { name: 'image', label: 'תמונה ראשית', type: 'upload', relationTo: 'media' as never },
+      { name: 'categories', label: all('Categories'), type: 'relationship', relationTo: 'categories' as never, hasMany: true },
+      { name: 'excerpt', label: all('Excerpt'), type: 'textarea' },
+      { name: 'image', label: all('Main image'), type: 'upload', relationTo: 'media' as never },
     ],
   })
 
 export const pagesCollection = (site: SiteDefinition) =>
   contentCollection({
-    slug: 'pages', singular: 'עמוד', plural: 'עמודים', path: '', site, authorsCanCreate: false, columns: ['author'],
+    slug: 'pages', singular: all('Page'), plural: all('Pages'), path: '', site, authorsCanCreate: false, columns: ['author'],
     reserved: ['admin', 'api', 'preview', 'editor-canvas', site.blogPath, ...(site.content ?? []).map((c) => c.path)],
   })
 

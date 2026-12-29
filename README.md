@@ -1,10 +1,10 @@
 # word-next
 
-A content system for Next.js sites built with Claude Code. Editors get a familiar, WordPress-style admin in Hebrew. Developers get blocks, a theme and modules as plain code.
+A content system for Next.js sites built with Claude Code. Editors get a familiar, WordPress-style admin in English or Hebrew. Developers get blocks, a theme and modules as plain code.
 
 [עברית](README.he.md)
 
-![The block editor](docs/images/editor.png)
+![The block editor](docs/images/editor-en.png)
 
 > **Version 0.1, early.** It works end to end and has tests, but it has not run a production site yet.
 > word-next is an independent project. It is not affiliated with WordPress and contains no WordPress code. WordPress plugins and themes do not work here.
@@ -19,6 +19,7 @@ Sites built with AI tools usually keep their text inside the code, so every smal
 - **A block editor:** the page is shown with the site's real design. Click text to edit it, drag blocks, undo, preview on a phone.
 - **Drafts and versions:** save changes to a live page without publishing them, and bring back an older version.
 - **Shared values:** write `{{price}}` in any text and change it once in Settings.
+- **English and Hebrew:** the admin opens in the site's language, and each person can switch it. Right-to-left is built in.
 - **Roles:** managers, editors who publish, and authors who only write drafts.
 - **Modules:** features that can be switched on and off. A contact form and a WhatsApp button are included.
 - **Made for Claude Code:** `CLAUDE.md`, short guides, generators and a check for hard-coded text.
@@ -34,6 +35,7 @@ You need Node.js 22.23.5 or later, and Docker or your own Postgres database.
 npx degit eranlipi/word-next my-site
 cd my-site
 npm install
+# The example is in Hebrew. For an English site, set lang to 'en' in site.locale.ts
 npm run setup     # writes .env, starts the database, creates the tables
 npm run seed      # optional: sample pages to replace
 npm run dev
@@ -64,10 +66,10 @@ Claude Code reads `CLAUDE.md`, runs `npx wn add block price-table`, and writes t
 ## Not included yet
 
 - Importing an existing site, or content from WordPress
-- Scheduled publishing, several languages, online payments
+- Scheduled publishing, one site in several languages, online payments
 - Two-step sign-in
 - Editing by several people at once. You get a warning if someone else saved first
-- An admin in languages other than Hebrew
+- An admin in more languages. Adding one means translating [one file](packages/core/src/lib/he.ts)
 - An npm package for the core. For now it is copied with the site
 
 ## Tests
@@ -79,6 +81,8 @@ DATABASE_URL=postgres://.../my_test_db scripts/reset-test-db.sh
 npm run build && npm start &
 npm run test:e2e
 ```
+
+`scripts/test-package.sh` creates an English site from the npm packages. `npx playwright test english` tests it.
 
 ## License
 

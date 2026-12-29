@@ -3,8 +3,10 @@ import { useRouter } from 'next/navigation'
 import React, { useState } from 'react'
 import { api } from './api'
 import { newId } from '../lib/blocks'
+import { useWords } from './useWords'
 
 export function QuickDraft() {
+  const _ = useWords()
   const router = useRouter()
   const [note, setNote] = useState<{ text: string; bad?: boolean } | null>(null)
   return (
@@ -17,13 +19,13 @@ export function QuickDraft() {
       try {
         await api('/posts?draft=true&depth=0', { method: 'POST', body: { title: f.get('title'), _status: 'draft', layout: content.length ? [{ id: newId(), blockType: 'text', content: { type: 'doc', content } }] : [] } })
         form.reset()
-        setNote({ text: 'הטיוטה נשמרה.' })
+        setNote({ text: _('Draft saved.') })
         router.refresh()
       } catch (err) { setNote({ text: (err as Error).message, bad: true }) }
     }}>
-      <label>כותרת<input name="title" required /></label>
-      <label>מה בראש שלך?<textarea name="body" rows={3} /></label>
-      <button className="wn-btn wn-btn--outline">שמירת טיוטה</button>
+      <label>{_('Title')}<input name="title" required /></label>
+      <label>{_('What is on your mind?')}<textarea name="body" rows={3} /></label>
+      <button className="wn-btn wn-btn--outline">{_('Save draft')}</button>
       {note && <p className="wn-notice" data-bad={note.bad || undefined} role="status">{note.text}</p>}
     </form>
   )

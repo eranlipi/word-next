@@ -165,7 +165,7 @@ export interface Page {
             title?: string | null;
             text?: string | null;
             /**
-             * ריק: אין תיבת הסכמה. כתוב: חובה לסמן אותה כדי לשלוח.
+             * Empty: no consent box. Filled in: visitors must tick it before sending.
              */
             consent?: string | null;
             id?: string | null;
@@ -212,7 +212,7 @@ export interface Page {
             text?: string | null;
             buttonLabel?: string | null;
             /**
-             * למשל /contact או https://example.com
+             * Such as /contact or https://example.com
              */
             buttonLink?: string | null;
             image?: (number | null) | Media;
@@ -239,7 +239,7 @@ export interface Page {
         | {
             title?: string | null;
             /**
-             * רק המלצות אמיתיות, באישור מי שכתב אותן.
+             * Only real testimonials, with permission from the people who wrote them.
              */
             items?:
               | {
@@ -270,18 +270,18 @@ export interface Page {
       )[]
     | null;
   /**
-   * נוצרת לבד מהכותרת. אפשר לשנות.
+   * Created from the title. You can change it.
    */
   slug?: string | null;
   publishedAt?: string | null;
   author?: (number | null) | User;
   seo?: {
     /**
-     * ריק: כותרת העמוד
+     * Empty: the page title
      */
     title?: string | null;
     /**
-     * עד 160 תווים
+     * Up to 160 characters
      */
     description?: string | null;
     image?: (number | null) | Media;
@@ -299,7 +299,7 @@ export interface Page {
 export interface Media {
   id: number;
   /**
-   * מה רואים בתמונה. חשוב לנגישות ולגוגל.
+   * What the picture shows. It matters for accessibility and for search.
    */
   alt?: string | null;
   caption?: string | null;
@@ -350,7 +350,7 @@ export interface Category {
   name: string;
   description?: string | null;
   /**
-   * נוצרת לבד מהכותרת. אפשר לשנות.
+   * Created from the title. You can change it.
    */
   slug?: string | null;
   updatedAt: string;
@@ -364,7 +364,7 @@ export interface User {
   id: number;
   name: string;
   /**
-   * כותב שומר טיוטות. עורך מפרסם. מנהל גם מנהל משתמשים, מודולים והגדרות.
+   * Authors save drafts. Editors publish. Managers also handle users, modules and settings.
    */
   role: 'admin' | 'editor' | 'author';
   updatedAt: string;
@@ -415,7 +415,7 @@ export interface Post {
             title?: string | null;
             text?: string | null;
             /**
-             * ריק: אין תיבת הסכמה. כתוב: חובה לסמן אותה כדי לשלוח.
+             * Empty: no consent box. Filled in: visitors must tick it before sending.
              */
             consent?: string | null;
             id?: string | null;
@@ -462,7 +462,7 @@ export interface Post {
             text?: string | null;
             buttonLabel?: string | null;
             /**
-             * למשל /contact או https://example.com
+             * Such as /contact or https://example.com
              */
             buttonLink?: string | null;
             image?: (number | null) | Media;
@@ -489,7 +489,7 @@ export interface Post {
         | {
             title?: string | null;
             /**
-             * רק המלצות אמיתיות, באישור מי שכתב אותן.
+             * Only real testimonials, with permission from the people who wrote them.
              */
             items?:
               | {
@@ -520,7 +520,7 @@ export interface Post {
       )[]
     | null;
   /**
-   * נוצרת לבד מהכותרת. אפשר לשנות.
+   * Created from the title. You can change it.
    */
   slug?: string | null;
   publishedAt?: string | null;
@@ -530,11 +530,11 @@ export interface Post {
   image?: (number | null) | Media;
   seo?: {
     /**
-     * ריק: כותרת העמוד
+     * Empty: the page title
      */
     title?: string | null;
     /**
-     * עד 160 תווים
+     * Up to 160 characters
      */
     description?: string | null;
     image?: (number | null) | Media;
@@ -570,7 +570,7 @@ export interface Menu {
               value: number | Category;
             } | null);
         /**
-         * למשל /blog או https://example.com
+         * Such as /blog or https://example.com
          */
         url?: string | null;
         newTab?: boolean | null;
@@ -591,7 +591,7 @@ export interface Menu {
                     value: number | Category;
                   } | null);
               /**
-               * למשל /blog או https://example.com
+               * Such as /blog or https://example.com
                */
               url?: string | null;
               newTab?: boolean | null;
@@ -1170,7 +1170,7 @@ export interface Setting {
   siteName: string;
   tagline?: string | null;
   /**
-   * ריק: עמוד הבית מציג את הפוסטים האחרונים
+   * Empty: the home page shows the latest posts
    */
   homepage?: (number | null) | Page;
   postsPerPage?: number | null;
@@ -1202,7 +1202,7 @@ export interface Setting {
 export interface Appearance {
   id: number;
   /**
-   * ריק: שם האתר מוצג כטקסט
+   * Empty: the site name is shown as text
    */
   logo?: (number | null) | Media;
   font: 'heebo' | 'assistant' | 'rubik' | 'system';
@@ -1240,7 +1240,7 @@ export interface ModuleState {
 export interface ModuleWhatsapp {
   id: number;
   /**
-   * למשל 050-1234567
+   * With the country code, such as +44 20 7946 0000
    */
   phone?: string | null;
   text?: string | null;

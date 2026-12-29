@@ -2,40 +2,42 @@ import type { ServerProps } from 'payload'
 import React from 'react'
 import { getModuleState, moduleSettingsSlug } from '../lib/modules'
 import { getSite } from '../lib/registry'
+import { say, words } from '../lib/words'
 import { SideMenu, type MenuEntry } from './client'
 
 /** The side menu, in the order people know from WordPress. Items the user may not open are left out. */
-export async function Nav({ payload, user, permissions }: ServerProps) {
+export async function Nav({ payload, user, permissions, i18n }: ServerProps) {
   if (!user) return null
+  const _ = words(i18n.language)
   const site = getSite()
   const state = await getModuleState(payload)
   const may = (slug: string, action: 'create' | 'read' | 'update' = 'read') => Boolean((permissions?.collections as Record<string, Record<string, unknown>> | undefined)?.[slug]?.[action])
   const mayGlobal = (slug: string) => Boolean((permissions?.globals as Record<string, Record<string, unknown>> | undefined)?.[slug]?.update)
   const list = (slug: string) => `/admin/collections/${slug}`
-  const type = (slug: string, icon: string, plural: string, all: string, add: string, extra: MenuEntry['children'] = []): MenuEntry => ({
+  const type = (slug: string, icon: string, singular: string, plural: string, extra: MenuEntry['children'] = []): MenuEntry => ({
     icon, label: plural, href: list(slug),
-    children: [{ label: all, href: list(slug) }, ...(may(slug, 'create') ? [{ label: add, href: `${list(slug)}/create` }] : []), ...(extra ?? [])],
+    children: [{ label: _('All {plural}', { plural }), href: list(slug) }, ...(may(slug, 'create') ? [{ label: _('New {singular}', { singular }), href: `${list(slug)}/create` }] : []), ...(extra ?? [])],
   })
   const on = (site.modules ?? []).filter((m) => state[m.slug])
 
   const entries: MenuEntry[] = [
-    { icon: 'dashboard', label: 'לוח בקרה', href: '/admin' },
-    type('posts', 'pin', 'פוסטים', 'כל הפוסטים', 'פוסט חדש', may('categories', 'update') ? [{ label: 'קטגוריות', href: list('categories') }] : []),
-    { icon: 'media', label: 'מדיה', href: list('media') },
-    type('pages', 'page', 'עמודים', 'כל העמודים', 'עמוד חדש'),
-    ...(site.content ?? []).map((c) => type(c.slug, 'stack', c.plural, `כל ה${c.plural}`, `${c.singular} חדש`)),
-    ...on.flatMap((m) => (m.nav ?? []).map((n) => ({ icon: 'inbox', label: n.label, href: `/admin${n.href}` }))),
+    { icon: 'dashboard', label: _('Dashboard'), href: '/admin' },
+    type('posts', 'pin', _('Post'), _('Posts'), may('categories', 'update') ? [{ label: _('Categories'), href: list('categories') }] : []),
+    { icon: 'media', label: _('Media'), href: list('media') },
+    type('pages', 'page', _('Page'), _('Pages')),
+    ...(site.content ?? []).map((c) => type(c.slug, 'stack', say(c.singular, i18n.language), say(c.plural, i18n.language))),
+    ...on.flatMap((m) => (m.nav ?? []).map((n) => ({ icon: 'inbox', label: say(n.label, i18n.language), href: `/admin${n.href}` }))),
     ...(mayGlobal('appearance')
-      ? [{ icon: 'brush', label: 'מראה', href: '/admin/globals/appearance', separated: true, children: [{ label: 'עיצוב האתר', href: '/admin/globals/appearance' }, { label: 'תפריטים', href: list('menus') }] }]
+      ? [{ icon: 'brush', label: _('Appearance'), href: '/admin/globals/appearance', separated: true, children: [{ label: _('Site design'), href: '/admin/globals/appearance' }, { label: _('Menus'), href: list('menus') }] }]
       : []),
     ...(mayGlobal('module-state')
       ? [{
-          icon: 'plug', label: 'מודולים', href: '/admin/modules',
-          children: [{ label: 'מודולים מותקנים', href: '/admin/modules' }, ...on.filter((m) => m.settings?.length).map((m) => ({ label: m.label, href: `/admin/globals/${moduleSettingsSlug(m.slug)}` }))],
+          icon: 'plug', label: _('Modules'), href: '/admin/modules',
+          children: [{ label: _('Installed modules'), href: '/admin/modules' }, ...on.filter((m) => m.settings?.length).map((m) => ({ label: say(m.label, i18n.language), href: `/admin/globals/${moduleSettingsSlug(m.slug)}` }))],
         }]
       : []),
-    ...(may('users', 'create') ? [{ icon: 'users', label: 'משתמשים', href: list('users') }] : []),
-    ...(mayGlobal('settings') ? [{ icon: 'gear', label: 'הגדרות', href: '/admin/globals/settings' }] : []),
+    ...(may('users', 'create') ? [{ icon: 'users', label: _('Users'), href: list('users') }] : []),
+    ...(mayGlobal('settings') ? [{ icon: 'gear', label: _('Settings'), href: '/admin/globals/settings' }] : []),
   ]
   return <SideMenu entries={entries} />
 }

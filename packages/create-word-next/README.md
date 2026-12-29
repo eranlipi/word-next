@@ -11,4 +11,6 @@ npm run dev
 
 You need Node.js 22.23.5 or later, and Docker or your own Postgres database.
 
+The site and its admin are in English. Add `-- --lang he` for Hebrew, right to left.
+
 Add `-- --skip-install` to create the files without installing.

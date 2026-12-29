@@ -1,7 +1,9 @@
 'use client'
 import { useAuth, useListDrawerContext } from '@payloadcms/ui'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { api, shortDate } from './api'
+import { shortDate } from '../lib/words'
+import { api } from './api'
+import { useWords } from './useWords'
 
 export type MediaItem = {
   id: number | string; filename: string; url: string; alt?: string | null; caption?: string | null; mimeType: string; filesize: number
@@ -12,6 +14,7 @@ const weight = (n: number) => (n > 1048576 ? `${(n / 1048576).toFixed(1)}MB` : `
 
 /** The grid itself, shared by the Media screen and by the "choose an image" window. */
 export function MediaGrid({ onPick, imagesOnly, activeId }: { onPick: (m: MediaItem | null) => void; imagesOnly?: boolean; activeId?: number | string }) {
+  const _ = useWords()
   const [items, setItems] = useState<MediaItem[]>([])
   const [page, setPage] = useState(1)
   const [more, setMore] = useState(false)
@@ -42,13 +45,13 @@ export function MediaGrid({ onPick, imagesOnly, activeId }: { onPick: (m: MediaI
     let last: MediaItem | null = null
     try {
       for (const [i, file] of [...files].entries()) {
-        setState({ text: `מעלה ${i + 1} מתוך ${files.length}: ${file.name}` })
+        setState({ text: _('Uploading {n} of {total}: {name}', { n: i + 1, total: files.length, name: file.name }) })
         const form = new FormData()
         form.append('file', file)
         form.append('_payload', JSON.stringify({ alt: '' }))
         last = (await api<{ doc: MediaItem }>('/media?depth=0', { method: 'POST', form })).doc
       }
-      setState({ text: files.length === 1 ? 'הקובץ הועלה. כדאי להוסיף לו טקסט חלופי.' : `${files.length} קבצים הועלו.` })
+      setState({ text: files.length === 1 ? _('File uploaded. Add alt text so everyone knows what it shows.') : _('{n} files uploaded.', { n: files.length }) })
     } catch (e) { setState({ text: (e as Error).message, bad: true }) }
     if (input.current) input.current.value = ''
     await load(1, search)
@@ -60,13 +63,13 @@ export function MediaGrid({ onPick, imagesOnly, activeId }: { onPick: (m: MediaI
       onDragOver={(e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setOver(true) } }}
       onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); void upload(e.dataTransfer.files) }}>
       <div className="wn-media__bar">
-        <button type="button" className="wn-btn" onClick={() => input.current?.click()}>העלאת קבצים</button>
+        <button type="button" className="wn-btn" onClick={() => input.current?.click()}>{_('Upload files')}</button>
         <input ref={input} type="file" multiple hidden accept={imagesOnly ? 'image/jpeg,image/png,image/webp,image/avif,image/gif' : 'image/jpeg,image/png,image/webp,image/avif,image/gif,application/pdf,video/mp4'} onChange={(e) => void upload(e.target.files)} />
-        <span className="wn-hint">או גרירה לכאן</span>
-        <input type="search" placeholder="חיפוש במדיה" aria-label="חיפוש במדיה" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <span className="wn-hint">{_('or drag them here')}</span>
+        <input type="search" placeholder={_('Search media')} aria-label={_('Search media')} value={search} onChange={(e) => setSearch(e.target.value)} />
       </div>
       {state && <p className="wn-notice" data-bad={state.bad || undefined} role="status">{state.text}</p>}
-      {items.length === 0 && <p className="wn-none">{search ? 'לא נמצאו קבצים.' : 'הספרייה ריקה. מעלים כאן את הקובץ הראשון.'}</p>}
+      {items.length === 0 && <p className="wn-none">{search ? _('No files found.') : _('The library is empty. Upload the first file here.')}</p>}
       <ul className="wn-media__grid">
         {items.map((m) => (
           <li key={m.id}>
@@ -77,13 +80,14 @@ export function MediaGrid({ onPick, imagesOnly, activeId }: { onPick: (m: MediaI
           </li>
         ))}
       </ul>
-      {more && <button type="button" className="wn-btn wn-btn--outline" onClick={() => void load(page + 1, search)}>טעינת עוד</button>}
+      {more && <button type="button" className="wn-btn wn-btn--outline" onClick={() => void load(page + 1, search)}>{_('Load more')}</button>}
     </div>
   )
 }
 
 /** The Media screen. In a drawer it only picks a file. */
 export function MediaLibraryView() {
+  const _ = useWords()
   const { isInDrawer, onSelect } = useListDrawerContext()
   const { user } = useAuth()
   const [active, setActive] = useState<MediaItem | null>(null)
@@ -97,35 +101,35 @@ export function MediaLibraryView() {
   const mayDelete = (user as { role?: string } | null)?.role !== 'author'
   return (
     <div className="wn-page">
-      <div className="wn-head"><h1>ספריית מדיה</h1></div>
+      <div className="wn-head"><h1>{_('Media library')}</h1></div>
       <div className="wn-media__cols">
         <MediaGrid key={version} onPick={pick} activeId={active?.id} />
         {active && (
-          <aside className="wn-media__side" aria-label="פרטי הקובץ">
-            <button type="button" className="wn-close" onClick={() => setActive(null)} aria-label="סגירה">✕</button>
+          <aside className="wn-media__side" aria-label={_('File details')}>
+            <button type="button" className="wn-close" onClick={() => setActive(null)} aria-label={_('Close')}>✕</button>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {active.mimeType.startsWith('image/') && <img src={thumb(active)} alt="" />}
             <p dir="ltr">{active.filename}</p>
-            <p className="wn-hint">{shortDate(active.createdAt)}<br />{weight(active.filesize)}{active.width ? `, ${active.width}×${active.height}` : ''}</p>
+            <p className="wn-hint">{shortDate(active.createdAt, _.lang)}<br />{weight(active.filesize)}{active.width ? `, ${active.width}×${active.height}` : ''}</p>
             <form key={active.id} onSubmit={async (e) => {
               e.preventDefault()
               const f = new FormData(e.currentTarget)
               try {
                 await api(`/media/${active.id}?depth=0`, { method: 'PATCH', body: { alt: f.get('alt'), caption: f.get('caption') } })
-                setNote({ text: 'נשמר.' })
+                setNote({ text: _('Saved.') })
               } catch (err) { setNote({ text: (err as Error).message, bad: true }) }
             }}>
-              <label>טקסט חלופי<textarea name="alt" rows={2} defaultValue={active.alt ?? ''} /></label>
-              <label>כיתוב<input name="caption" defaultValue={active.caption ?? ''} /></label>
-              <button className="wn-btn">שמירה</button>
+              <label>{_('Alt text')}<textarea name="alt" rows={2} defaultValue={active.alt ?? ''} /></label>
+              <label>{_('Caption')}<input name="caption" defaultValue={active.caption ?? ''} /></label>
+              <button className="wn-btn">{_('Save')}</button>
             </form>
             {note && <p className="wn-notice" data-bad={note.bad || undefined} role="status">{note.text}</p>}
             <div className="wn-actions wn-actions--show">
-              <a href={active.url} target="_blank" rel="noreferrer">הצגת הקובץ</a>
+              <a href={active.url} target="_blank" rel="noreferrer">{_('Open file')}</a>
               {mayDelete && <button type="button" className="wn-danger" onClick={async () => {
-                if (!window.confirm(`למחוק לצמיתות את ${active.filename}? הוא ייעלם גם מעמודים שמשתמשים בו.`)) return
+                if (!window.confirm(_('Delete {name} permanently? It will also disappear from pages that use it.', { name: active.filename }))) return
                 try { await api(`/media/${active.id}`, { method: 'DELETE' }); setActive(null); setVersion((v) => v + 1) } catch (err) { setNote({ text: (err as Error).message, bad: true }) }
-              }}>מחיקה לצמיתות</button>}
+              }}>{_('Delete permanently')}</button>}
             </div>
           </aside>
         )}

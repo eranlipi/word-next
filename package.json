@@ -19,7 +19,7 @@
     "check": "wn check",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test tests/unit/*.test.ts",
-    "test:e2e": "playwright test",
+    "test:e2e": "playwright test site",
     "payload": "payload",
     "db:migrate": "payload migrate",
     "db:change": "payload migrate:create",

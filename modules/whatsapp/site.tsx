@@ -1,10 +1,14 @@
 import { getModuleSettings } from '@word-next/core/site'
 import React from 'react'
+import { lang } from '@/site.locale'
 import { strings } from '@/theme/strings'
 import './whatsapp.css'
 
-/** Israeli numbers may be typed with a leading zero; WhatsApp links need the country code. */
-export const toInternational = (phone: string) => phone.replace(/\D/g, '').replace(/^00/, '').replace(/^0/, '972')
+/** WhatsApp links need the country code. On a Hebrew site, a local number such as 050-1234567 gets Israel's. */
+export const toInternational = (phone: string) => {
+  const digits = phone.replace(/\D/g, '').replace(/^00/, '')
+  return lang === 'he' ? digits.replace(/^0/, '972') : digits
+}
 
 export default async function WhatsappButton() {
   const settings = await getModuleSettings('whatsapp')

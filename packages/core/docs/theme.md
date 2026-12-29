@@ -26,7 +26,7 @@ Use variables instead of fixed colors, or the Appearance screen stops working fo
 ## Right to left
 
 Use logical properties: `margin-inline-start`, `inset-inline-end`, `text-align: start`. Avoid `left` and `right`.
-The language and direction are set in `cms.config.ts`.
+The language and time zone are set in `site.locale.ts`, and the direction follows the language. `strings.ts` holds the theme's fixed words in English and Hebrew.
 
 ## Which template is used
 

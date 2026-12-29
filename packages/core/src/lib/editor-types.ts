@@ -18,7 +18,7 @@ export type FieldSchema = {
 export type BlockSchema = { slug: string; label: string; icon: string; category: string; fields: FieldSchema[] }
 
 /** Messages between the editor and its canvas (an iframe on the same site). */
-export type ToCanvas = { type: 'wn:state'; blocks: BlockData[]; selected: string | null; labels: Record<string, string> }
+export type ToCanvas = { type: 'wn:state'; blocks: BlockData[]; selected: string | null; labels: Record<string, string>; lang: string }
 export type FromCanvas =
   | { type: 'wn:ready' }
   | { type: 'wn:select'; id: string | null }

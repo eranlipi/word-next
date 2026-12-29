@@ -6,6 +6,7 @@ import { getPayload } from 'payload'
 import type { BlockLoader } from '../define'
 import { getSite } from '../lib/registry'
 import { deepTokens, toSharedValues } from '../lib/tokens'
+import { words } from '../lib/words'
 import { getContext } from './queries'
 
 async function requireUser() {
@@ -26,7 +27,7 @@ export async function previewHandler(request: Request) {
     redirect(encodeURI(safe))
   }
   const { user } = await requireUser()
-  if (!user) return new Response('צריך להתחבר לממשק הניהול כדי לראות טיוטות', { status: 401 })
+  if (!user) return new Response(words(getSite().lang)('Sign in to the admin to see drafts'), { status: 401 })
   draft.enable()
   redirect(encodeURI(safe))
 }
