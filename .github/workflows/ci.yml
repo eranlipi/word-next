@@ -32,3 +32,9 @@ jobs:
           npm start &
           npx --yes wait-on -t 60000 http://localhost:3000
           npm run test:e2e
+      - name: Show what the page looked like
+        if: failure()
+        run: cat test-results/*/error-context.md || true
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: test-results, path: test-results, if-no-files-found: ignore }
