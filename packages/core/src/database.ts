@@ -6,6 +6,9 @@ export type DatabaseAdapter = NonNullable<Config['db']>
 /** For `defineSite({ database })`: connects a database that is not built in. */
 export type DatabaseFactory = (options: { url: string; migrationDir: string }) => DatabaseAdapter | Promise<DatabaseAdapter>
 
+/** The site's migrations by kind of database. Each is loaded only when it is needed. */
+export type SiteMigrations = Partial<Record<'sqlite' | 'postgres', () => Promise<{ migrations: unknown[] }>>>
+
 export const DEFAULT_DATABASE_URL = 'file:./data/site.db'
 
 /** Which database an address means. The address is never repeated in the error, because it may hold a password. */
@@ -19,12 +22,18 @@ export function databaseKind(url: string): 'sqlite' | 'postgres' {
 export const fileURL = (url: string, cwd = process.cwd()) => `file:${path.resolve(cwd, url.replace(/^file:(\/\/(?=\/))?/i, ''))}`
 
 /** Picks the database from DATABASE_URL. Only the one in use is loaded. Each kind has its own migrations. */
-export async function connectDatabase(root: string, custom?: DatabaseFactory): Promise<DatabaseAdapter> {
+export async function connectDatabase(root: string, custom?: DatabaseFactory, migrations?: SiteMigrations): Promise<DatabaseAdapter> {
   const url = process.env.DATABASE_URL || DEFAULT_DATABASE_URL
   const dir = (name: string) => path.resolve(root, 'migrations', name)
   if (custom) return custom({ url, migrationDir: dir('custom') })
   const kind = databaseKind(url)
+  // A site with a database file updates its own tables when it starts, so it also works on hosts that only run a server.
+  // On a database server this waits for "npm run db:migrate", unless MIGRATE_ON_START=true.
+  const onStart = process.env.MIGRATE_ON_START ? process.env.MIGRATE_ON_START === 'true' : /^file:/i.test(url)
+  const running = process.env.NODE_ENV === 'production' && process.env.NEXT_PHASE !== 'phase-production-build'
+  const prodMigrations = onStart && running ? ((await migrations?.[kind]?.())?.migrations as never) : undefined
   const shared = {
+    prodMigrations,
     migrationDir: dir(kind),
     // Schema changes always go through migration files, in development too.
     push: false,

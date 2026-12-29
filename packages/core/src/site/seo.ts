@@ -21,7 +21,7 @@ export async function routeMetadata(route: Route | null, path: string): Promise<
     title,
     description,
     alternates: { canonical: abs(encodeURI(path)) },
-    robots: settings.searchVisible === false || seo.noindex ? { index: false, follow: false } : undefined,
+    robots: process.env.SITE_HIDDEN === 'true' || settings.searchVisible === false || seo.noindex ? { index: false, follow: false } : undefined,
     openGraph: {
       title, description, siteName, url: abs(encodeURI(path)), type: route.kind === 'post' ? 'article' : 'website',
       images: image ? [image.startsWith('http') ? image : abs(image)] : undefined,

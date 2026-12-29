@@ -1,6 +1,7 @@
 import { APIError, type CollectionConfig } from 'payload'
 import { adminField, admins, anyone, editors, isAdmin, isEditor, loggedIn } from '../access'
 import type { SiteDefinition } from '../define'
+import { maySetUp } from '../lib/setup-code'
 import { emit } from '../events'
 import { refreshAfterChange, refreshAfterDelete, slugField } from '../fields'
 import { all, words } from '../lib/words'
@@ -110,7 +111,11 @@ export const users: CollectionConfig = {
     beforeChange: [
       async ({ data, operation, req }) => {
         // The first person to register runs the site.
-        if (operation === 'create' && (await req.payload.count({ collection: 'users' as never, req, overrideAccess: true })).totalDocs === 0) data.role = 'admin'
+        if (operation === 'create' && (await req.payload.count({ collection: 'users' as never, req, overrideAccess: true })).totalDocs === 0) {
+          // The site's own scripts are trusted. Anyone from outside needs the owner's link, when there is one.
+          if (req.payloadAPI !== 'local' && !maySetUp(req.headers)) throw new APIError(words(req.i18n.language)('Open the setup link you received to create the first manager.'), 403, undefined, true)
+          data.role = 'admin'
+        }
         return data
       },
     ],

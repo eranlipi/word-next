@@ -71,5 +71,5 @@ export const he = {
 
   // Errors
   'No connection to the server. Your changes were not saved.': 'אין חיבור לשרת. השינויים לא נשמרו.', 'You do not have permission to do this.': 'אין לך הרשאה לפעולה הזאת.', 'That did not work ({status}).': 'הפעולה נכשלה ({status}).',
-  'Only an editor or a manager can publish. You can save a draft.': 'רק עורך או מנהל יכולים לפרסם. אפשר לשמור כטיוטה.', 'The password must have at least 10 characters.': 'הסיסמה צריכה להיות באורך 10 תווים לפחות.', 'You cannot delete the last manager.': 'אי אפשר למחוק את המנהל האחרון.', 'Write the color like this: #1a2b3c': 'צבע בפורמט ‎#1a2b3c', 'Sign in to the admin to see drafts': 'צריך להתחבר לממשק הניהול כדי לראות טיוטות',
+  'Only an editor or a manager can publish. You can save a draft.': 'רק עורך או מנהל יכולים לפרסם. אפשר לשמור כטיוטה.', 'The password must have at least 10 characters.': 'הסיסמה צריכה להיות באורך 10 תווים לפחות.', 'Open the setup link you received to create the first manager.': 'כדי ליצור את המנהל הראשון צריך לפתוח את קישור ההקמה שקיבלת.', 'You cannot delete the last manager.': 'אי אפשר למחוק את המנהל האחרון.', 'Write the color like this: #1a2b3c': 'צבע בפורמט ‎#1a2b3c', 'Sign in to the admin to see drafts': 'צריך להתחבר לממשק הניהול כדי לראות טיוטות',
 } as const satisfies Record<string, string>

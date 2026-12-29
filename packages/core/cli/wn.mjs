@@ -23,6 +23,9 @@ const help = `word-next
 
   wn backup [folder]          Copies the database and the uploads, safely, while the site is running
 
+  wn server <folder>          Packs a server that is ready to run, for hosts that cannot build the site.
+                              --with-content adds this site's pages and uploads for the first start
+
   wn sync                     Rebuilds the registries from the folders (add does this for you)
   wn template export <folder> Turns this site's design into a template others can use
   wn template check <folder>  Checks a template before you share it
@@ -38,6 +41,11 @@ try {
     process.removeAllListeners('warning')
     const { backup } = await import('./backup.mjs')
     backup(process.cwd(), args[0])
+  }
+  else if (command === 'server') {
+    process.removeAllListeners('warning')
+    const { packServer } = await import('./server.mjs')
+    packServer(process.cwd(), args)
   }
   else if (command === 'sync') sync(process.cwd())
   else if (command === 'check') process.exitCode = check(process.cwd()) ? 0 : 1

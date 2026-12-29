@@ -5,7 +5,7 @@ import { en } from '@payloadcms/translations/languages/en'
 import { he } from '@payloadcms/translations/languages/he'
 import { buildConfig } from 'payload'
 import sharp from 'sharp'
-import { connectDatabase } from './database'
+import { connectDatabase, type SiteMigrations } from './database'
 import { customCollection, pagesCollection, postsCollection } from './collections/content'
 import { categories, media, menus, users } from './collections/system'
 import type { SiteDefinition } from './define'
@@ -23,7 +23,7 @@ const need = (name: string): string => {
 }
 
 /** Builds the Payload config for one site. */
-export async function createConfig(definition: SiteDefinition, root: string) {
+export async function createConfig(definition: SiteDefinition, root: string, options: { migrations?: SiteMigrations } = {}) {
   const { lang } = definition
   const plugins = definition.plugins ?? []
   const site: SiteDefinition = {
@@ -50,7 +50,7 @@ export async function createConfig(definition: SiteDefinition, root: string) {
     telemetry: false,
     graphQL: { disable: true },
     endpoints: pluginEndpoints(plugins),
-    db: await connectDatabase(root, site.database),
+    db: await connectDatabase(root, site.database, options.migrations),
     sharp,
     i18n: { fallbackLanguage: lang in LANGUAGES ? (lang as keyof typeof LANGUAGES) : 'en', supportedLanguages: { en, he } },
     // Editors have no use for the raw API tab.

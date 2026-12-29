@@ -18,7 +18,26 @@ npm run db:migrate  # changes the live database
 npm start
 ```
 
-The included `Dockerfile` does the same, without the backup. Mount volumes on `/app/data` and `/app/media`, or the content is lost with the container. **Open `/admin` right after the first deploy:** whoever gets there first creates the manager account.
+The included `Dockerfile` does the same, without the backup. Mount volumes on `/app/data` and `/app/media`, or the content is lost with the container. 
+
+**Protect the first sign-up.** Whoever opens `/admin` first creates the manager account. Set `SETUP_CODE` to a long random text before the first deploy, and open `https://your-site/admin?setup=<the code>`. Nobody can register without that link.
+
+## Hosts that cannot build the site
+
+Some web hosts run Node.js but are too old to build Next.js. Build on your computer or in GitHub Actions, and send the result:
+
+```bash
+npx wn server ../my-site-server                  # a folder that is ready to run
+npx wn server ../my-site-server --with-content   # the first time: with this site's pages and uploads
+```
+
+Push the folder to a branch of its own and let the host deploy that branch: `npm install`, then `start.js`. Three things to get right:
+
+- **Keep the content outside the folder.** Each deploy replaces it. Set `DATABASE_URL=file:/home/me/site-data/site.db` and `MEDIA_DIR=/home/me/site-data/media`.
+- **The first content is copied once**, only when there is no database yet. Users and messages from visitors are never packed. Drafts and earlier versions are, so keep the branch private.
+- **Tables are updated when the site starts**, because there is no step to run `db:migrate`. This is how every site with a database file works in production. With Postgres it needs `MIGRATE_ON_START=true`. Take a backup before you deploy a version that changes them.
+
+For a trial copy, `SITE_HIDDEN=true` keeps the site out of search engines.
 
 ## Uploads
 

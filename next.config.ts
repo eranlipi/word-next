@@ -11,6 +11,8 @@ const security = [
 
 const nextConfig: NextConfig = {
   transpilePackages: ['@word-next/core'],
+  // "wn server" sets this to pack a server that runs without the project around it.
+  output: process.env.WN_SERVER ? 'standalone' : undefined,
   poweredByHeader: false,
   headers: async () => [{ source: '/:path*', headers: security }],
 }
